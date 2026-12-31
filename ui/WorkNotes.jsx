@@ -30,7 +30,7 @@ function Stamp({e}){
 }
 function Type({e}){
  const text=kind(e),[Icon,color]=kinds[text]
- return <span className="eventKind"><i style={{background:color}}><Icon size={14}/></i>{text}</span>
+ return <span className="eventKind" data-kind={text}><i style={{background:color}}><Icon size={14}/></i>{text}</span>
 }
 function changes(e){
  if(e.fields)return e

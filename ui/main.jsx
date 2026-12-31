@@ -29,6 +29,7 @@ import {project,isGame,endpoint,ProjectSwitch,agentName,switchProject,enteringPr
 import checks from '../checks.json'
 import React,{useState as state,useEffect as effect,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
+import Topo from './topo'
 import {BookOpen,Radio,WifiOff,Pin,RefreshCw,Mountain,ChevronRight,ChevronLeft,ArrowUpRight,ArrowRight,Search,Network,History,ListFilter,PanelsTopLeft,PenTool,PanelLeft,X,Layers,GitCommitHorizontal,FileText,Clipboard,Link2,ChevronDown,Clock3,TriangleAlert,UserRound,Minus,Square,Copy} from 'lucide-react'
 import {AreaBars,Stats,Pill,meta,badges,areas,stateOf} from './graph'
 import '@fontsource-variable/inter/index.css'
@@ -43,6 +44,8 @@ import './notebook.css'
 import './controls.css'
 import './fit.css'
 import './motion.css'
+import './tactical-auto.css'
+import './tactical.css'
 import {useScale,ScaleBar} from './scale'
 function Detail({id,db,deleted,open,seq,close,diagram}){
 const brief=db[id], [record,remember]=state(null),[failure,fail]=state(false),[retry,again]=state(0)
@@ -284,4 +287,4 @@ return <Appearance.Provider value={mode}><InlineContext.Provider value={{request
 <div className="filters"><button className={!status?'on':''} onClick={()=>S('')}>All</button>{Object.keys(meta).map(k=><button className={status===k?'on':''} key={k} onClick={()=>S(k)}>{React.createElement(badges[k][0],{size:15})}{meta[k][0]}</button>)}</div>{rows(visible)}{!visible.length&&<button onClick={()=>go('Tasks')}>Clear filters</button>}</>}
 </main>}</div></div></Reports></IconRegistry.Provider>
  {taskAction?.kind==='status'&&<TaskStatusEditor key={taskAction.task.id} task={taskAction.task} db={db} refresh={refresh} close={()=>setTaskAction(null)}/>} {taskAction?.kind==='feedback'&&<OwnerFeedbackEditor key={taskAction.task.id} task={taskAction.task} refresh={refresh} close={()=>setTaskAction(null)}/>} {deletion&&<DeleteTask {...deletion} refresh={refresh} close={()=>setDeletion(null)} after={removed=>{if(id===removed)go(isResearch(deletion.task)?'Research':'Tasks')}}/>}{palette&&<CommandPalette {...{tasks:all,names,go,diagram,openTask:I,close:()=>setPalette(false)}}/>}{editHistory.notice&&<div className="editNotice" role="status">{editHistory.notice}</div>}</InlineContext.Provider></Appearance.Provider>}
-createRoot(document.getElementById('root')).render(<App/>)
+createRoot(document.getElementById('root')).render(<><Topo/><App/></>)

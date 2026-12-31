@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Atlas</title>
 <link rel="icon" href="/favicon.ico" sizes="any">
+<script>try{if(JSON.parse(localStorage.getItem('atlas.appearance.v1')||'{}').default==='tactical')document.documentElement.dataset.theme='tactical'}catch(e){}</script>
+<style>
+ html[data-theme=tactical],html[data-theme=tactical] body{background:#030406}
+ html[data-theme=tactical] #atlasStartup{background:#030406;color:#f1f3f5}
+ html[data-theme=tactical] #atlasStartup::before{background:linear-gradient(#ffffff08 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,#ffffff08 1px,transparent 1px) 0 0/40px 40px;opacity:1;mask-image:none}
+ html[data-theme=tactical] .startupRibbon{filter:grayscale(1) brightness(1.9)}
+ html[data-theme=tactical] .startupWord{font-family:'Bahnschrift','Segoe UI',sans-serif;text-transform:uppercase;letter-spacing:.2em;font-weight:500;font-size:26px}
+ html[data-theme=tactical] .startupProgress{background:#1d2229;border-radius:0}
+ html[data-theme=tactical] .startupProgress::before{background:#ffc46b;border-radius:0}
+ html[data-theme=tactical] .startupStatus{color:#868d96;text-transform:uppercase;letter-spacing:.16em;font-size:10px}
+ html[data-theme=tactical] .startupRecovery{background:#0a0d11;color:#c3c9d0;border-color:#2f343a;border-radius:0}
+</style>
 <style>
  html,body{margin:0;min-height:100%;background:#faf9f4}
  #atlasStartup{position:fixed;inset:0;z-index:5000;display:grid;place-items:center;background:#faf9f4;color:#273548;font-family:'Inter Variable','Segoe UI',sans-serif;isolation:isolate;transition:opacity .2s ease;overflow:hidden}

@@ -116,6 +116,7 @@ function attach(canvas){
  const api={
   ink:'#17263b',weight:2,tool:'select',edit:false,plain:false,action,finishText,
   getSceneElements:()=>items,getAppState:()=>state,onScrollChange:listen(scroll),onChange:listen(changes),
+  repaint,
   updateScene({elements,appState}){
    Object.assign(state,appState)
    if(elements){items=elements;unselect();notify()}
@@ -133,6 +134,7 @@ function attach(canvas){
 export function Board({ready,edit,plain}){
  const ref=useRef(),[api,set]=useState(null),[tool,choose]=useState('select'),[ink,Ink]=useState('#17263b'),[weight,Weight]=useState(2)
  useLayoutEffect(()=>{const a=attach(ref.current);ready(a);set(a);return ()=>a.dispose()},[])
+ useLayoutEffect(()=>{if(!api)return;const redraw=api.repaint;window.addEventListener('atlas-theme',redraw);return ()=>window.removeEventListener('atlas-theme',redraw)},[api])
  useLayoutEffect(()=>{
   if(!api)return
   Object.assign(api,{edit,tool,ink,weight,plain})

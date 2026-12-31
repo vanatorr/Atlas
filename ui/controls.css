@@ -114,3 +114,9 @@
 .shell.plain .workspace :is(.passNote strong,.passNote span,.peek h3,.papertext h3){font-family:'Inter Variable',sans-serif!important}
 .shell.plain .workspace .peek:after{display:none}
 
+/* Keep the third appearance choice reachable at compact widths. */
+.settingsDefaultChoices>div,.settingsOverrides .prefRow>div{flex-wrap:wrap}
+@media(max-width:580px){
+ .settingsOverrides .prefRow{grid-template-columns:1fr}
+ .settingsOverrides .prefRow>div{justify-content:flex-start}
+}

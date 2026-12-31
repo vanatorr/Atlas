@@ -1,6 +1,6 @@
 import React,{useLayoutEffect,useRef,useState} from 'react'
 import {createPortal} from 'react-dom'
-import {Settings2,Check,PenLine,Type,X,RotateCcw,ChevronDown,RefreshCw,Bell} from 'lucide-react'
+import {Settings2,Check,PenLine,Type,X,RotateCcw,ChevronDown,RefreshCw,Bell,Crosshair} from 'lucide-react'
 
 const prefKey='atlas.appearance.v1'
 const pages=['Overview','Build sequence','Status','Dependencies','Other diagrams','Tasks','Research','Departments','Task detail','History']
@@ -14,7 +14,16 @@ export function pageName({view,id,area,focus}){
 export function useAppearance(page){
  const [settings,set]=useState(()=>{try{return JSON.parse(localStorage.getItem(prefKey))||{}}catch{return {}}})
  const save=next=>{set(next);localStorage.setItem(prefKey,JSON.stringify(next))}
- return {mode:settings[page]||settings.default||'paper',settings,save}
+ const raw=settings[page]||settings.default||'paper'
+ // Tactical keeps Normal's behaviour (layout, drawing, icons); only the theme flag differs.
+ const tactical=raw==='tactical'
+ useLayoutEffect(()=>{
+  if(tactical)document.documentElement.dataset.theme='tactical'
+  else delete document.documentElement.dataset.theme
+  window.dispatchEvent(new Event('atlas-theme'))
+  window.chrome?.webview?.postMessage?.(tactical?'atlas:theme-dark':'atlas:theme-light')
+ },[tactical])
+ return {mode:tactical?'plain':raw,settings,save}
 }
 // Top layer keeps the note stack and canvas transforms out of the stacking order.
 export function Sheet({title,children,close,anchor,kind='',focus}){
@@ -64,10 +73,10 @@ export function Settings({settings,save,onReload,notificationSettings}){
   }}><button role="tab" id="settings-appearance-tab" data-tab="appearance" aria-selected={tab==='appearance'} aria-controls="settings-content" tabIndex={tab==='appearance'?0:-1} onClick={()=>setTab('appearance')}><PenLine size={17}/> Appearance</button>{notificationSettings&&<button role="tab" id="settings-notifications-tab" data-tab="notifications" aria-selected={tab==='notifications'} aria-controls="settings-content" tabIndex={tab==='notifications'?0:-1} onClick={()=>setTab('notifications')}><Bell size={17}/> Notifications</button>}</div>
   <div className="settingsBody" id="settings-content" role="tabpanel" aria-labelledby={`settings-${tab}-tab`}>
    {tab==='appearance'||!notificationSettings?<>
-    <section className="settingsDefault"><div><h3>Default for all pages</h3><p>Choose how your workspace looks.</p></div><div className="settingsDefaultChoices"><div role="group" aria-label="Default appearance">{option('default','paper','Whiteboard',PenLine)}{option('default','plain','Normal',Type)}</div></div></section>
+    <section className="settingsDefault"><div><h3>Default for all pages</h3><p>Choose how your workspace looks.</p></div><div className="settingsDefaultChoices"><div role="group" aria-label="Default appearance">{option('default','paper','Whiteboard',PenLine)}{option('default','plain','Normal',Type)}{option('default','tactical','Tactical',Crosshair)}</div></div></section>
     <section className="settingsOverrides"><div className="settingsSectionHead"><div><h3>Page appearance</h3><p>Auto follows the workspace default.</p></div><button className="resetPrefs" title="Use default on every page" onClick={()=>save({default:base})}><RotateCcw size={15}/> Reset all</button></div>
      <div className="prefList">{pages.map(page=><div className="prefRow" key={page}><span>{page}</span><div role="group" aria-label={page}>
-      {option(page,'auto','Auto')}{option(page,'paper','Whiteboard')}{option(page,'plain','Normal')}
+      {option(page,'auto','Auto')}{option(page,'paper','Whiteboard')}{option(page,'plain','Normal')}{option(page,'tactical','Tactical')}
      </div></div>)}</div>
     </section>
    </>:React.cloneElement(notificationSettings,{onPreviewClose:()=>show(false)})}

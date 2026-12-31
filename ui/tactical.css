@@ -1,0 +1,268 @@
+/* ATLAS TACTICAL: hand-designed theme.
+   Black field, hairlines, tracked-caps labels, square outlined buttons, amber as the one accent.
+   Layered on tactical-auto.css (generated colour remap). Active via html[data-theme=tactical].
+   Layout is untouched: colour, type, borders and controls only. */
+html[data-theme=tactical]{
+  --t-bg:#030406; --t-panel:#0a0d11; --t-panel2:#101317; --t-hover:#151a20;
+  --t-line:#1d2229; --t-line2:#2f343a; --t-line3:#4a5058;
+  --t-text:#f4f6f8; --t-text2:#d6dbe1; --t-text3:#aab2bc;
+  --t-amber:#ffc46b; --t-amber-line:#ffc46b; --t-amber-bg:#ffc46b14; --t-amber-hi:#ffc46b2b; --t-red:#ff3b3b; --t-blue:#4fa8d8;
+  --t-ui:'Bahnschrift','Segoe UI',system-ui,sans-serif; --t-body:'Inter Variable','Segoe UI',system-ui,sans-serif; --t-mono:'Cascadia Mono',Consolas,monospace;
+  --chart-width:11;
+  --chart-ebeff4:#141a21;
+  --chart-f6c659:#cfa65a;
+  --chart-a2b3ce:#8493a8;
+  --chart-4c64ed:#5b93d6;
+  --chart-8bb8b9:#62a6ad;
+  --chart-418ba8:#4aa8c4;
+  --chart-a8680d:#c48a45;
+  --chart-9042b5:#9b8bcc;
+  --chart-db583c:#d0625a;
+  --chart-158667:#52ad86;
+  --chart-93959c:#838c97;
+  --chart-777fa8:#8a92b8;
+  --chart-a988c7:#a095b8;
+  color-scheme:dark;
+}
+/* the app's own palette variables, re-pointed */
+html[data-theme=tactical] .shell{--paper:var(--t-panel);--ink:var(--t-text);--quiet:var(--t-text3);--line:var(--t-line);--lilac:var(--t-amber-bg);--pen:var(--t-amber);--shade:#000;
+  font-family:var(--t-body);color:var(--t-text);background:transparent;position:relative;z-index:1}
+html[data-theme=tactical],html[data-theme=tactical] body{background:var(--t-bg);color:var(--t-text)}
+html[data-theme=tactical] #atlasStartup{background:var(--t-bg);color:var(--t-text)}
+
+/* ── type ───────────────────────────────────────────────────────────── */
+html[data-theme=tactical] .shell.plain :is(h1,h2,h3,h4,.pageTitle,.logo span){font-family:var(--t-ui)!important;font-weight:500;color:var(--t-text)}
+html[data-theme=tactical] .shell.plain :is(h1){text-transform:uppercase;letter-spacing:.08em}
+html[data-theme=tactical] .shell.plain :is(h2,h3,h4){text-transform:uppercase;letter-spacing:.12em}
+html[data-theme=tactical] .shell.plain :is(code,time,kbd,.stats b,.bars b,.stats i){font-family:var(--t-mono)!important;font-variant-numeric:tabular-nums;color:var(--t-text2)}
+html[data-theme=tactical] .shell.plain :is(p,li,small){color:var(--t-text2)}
+html[data-theme=tactical] .shell.plain a,html[data-theme=tactical] .shell.plain :is(.parentTaskLink,.byline a){color:var(--t-amber)!important;text-decoration-color:#ffc46b66}
+html[data-theme=tactical] .shell.plain ::placeholder{color:var(--t-text3)!important;opacity:1}
+html[data-theme=tactical] ::selection{background:#ffc46b40;color:#fff}
+html[data-theme=tactical] *{scrollbar-color:var(--t-line3) var(--t-bg);scrollbar-width:thin}
+
+/* ── field: black, with a faint engineering grid ───────────────────── */
+html[data-theme=tactical] .shell.plain .workspace,
+html[data-theme=tactical] .shell.plain .workspace .surface{background:transparent!important}
+
+/* ── sidebar: nav as tracked caps, amber rule on the current page ──── */
+html[data-theme=tactical] .shell.plain>nav{background:var(--t-bg)!important;border-right:1px solid var(--t-line)!important}
+html[data-theme=tactical] .shell.plain>nav .logo{color:var(--t-text)}
+html[data-theme=tactical] .shell.plain>nav .logo img{filter:grayscale(1) brightness(1.9) contrast(1.15)}
+html[data-theme=tactical] .shell.plain>nav .logo{text-transform:uppercase;letter-spacing:.2em;font-size:15px}
+html[data-theme=tactical] .shell.plain>nav button{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  color:var(--t-text3)!important;font:600 11px/1 var(--t-ui)!important;letter-spacing:.16em;text-transform:uppercase}
+html[data-theme=tactical] .shell.plain>nav button *{font:inherit!important;letter-spacing:inherit}
+html[data-theme=tactical] .shell.plain>nav button svg{color:var(--t-text2);stroke-width:1.6}
+html[data-theme=tactical] .shell.plain>nav button:hover{color:var(--t-text)!important;background:var(--t-hover)!important}
+html[data-theme=tactical] .shell.plain>nav button:hover svg{color:var(--t-text)}
+html[data-theme=tactical] .shell.plain>nav button.current{color:var(--t-text)!important;background:#ffffff0d!important}
+html[data-theme=tactical] .shell.plain>nav button.current svg{color:var(--t-amber)}
+html[data-theme=tactical] .shell.plain>nav label,html[data-theme=tactical] .shell.plain>nav :is(.departmentList>span,.departmentList h4,nav>small,nav>h4){color:var(--t-text3)!important;font:600 10px/1 var(--t-ui)!important;letter-spacing:.2em;text-transform:uppercase}
+html[data-theme=tactical] .shell.plain>nav .departmentList button b{color:var(--t-text3)!important}
+html[data-theme=tactical] .shell.plain>nav .pickerButton{border:1px solid var(--t-line2)!important;border-left-width:1px!important;background:transparent!important}
+html[data-theme=tactical] .shell.plain>nav footer{border-top:1px solid var(--t-line)}
+
+/* ── top bar ───────────────────────────────────────────────────────── */
+html[data-theme=tactical] .shell.plain .workspace>header{background:transparent!important;border-bottom:1px solid var(--t-line)!important}
+html[data-theme=tactical] .shell.plain .workspace>header .pageTitle{font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-family:var(--t-ui)!important;color:var(--t-text)!important}
+html[data-theme=tactical] .shell.plain .workspace>header button{background:transparent!important;border:1px solid transparent!important;border-radius:0!important;color:var(--t-text2)!important;box-shadow:none!important}
+html[data-theme=tactical] .shell.plain .workspace>header button:not(:disabled):hover{border-color:var(--t-line3)!important;color:var(--t-text)!important}
+html[data-theme=tactical] .shell.plain .workspace>header button:disabled{opacity:.5}
+html[data-theme=tactical] .shell.plain .workspace>header :is(.commandTrigger,.readScale){border:1px solid var(--t-line2)!important;background:var(--t-panel)!important;border-radius:0!important}
+html[data-theme=tactical] .shell.plain .workspace>header .readScale button{border:0!important}
+html[data-theme=tactical] .shell.plain .readScale b{color:var(--t-text)!important;font-size:11px}
+html[data-theme=tactical] .shell.plain .commandTrigger kbd{background:transparent!important;border:1px solid var(--t-line2)!important;border-radius:0;color:var(--t-text3)!important}
+
+/* ── buttons: square, outlined, tracked caps  ─ */
+html[data-theme=tactical] .shell.plain :is(.filters button,.noteActions button,.markRead,.pickerButton:not(.projectPicker),.editToggle,.journalTools button,.notificationMarkAll,.notificationPanelToolbar button,.taskActionFooter button,.deleteActions button){
+  background:transparent!important;border:1px solid var(--t-line2)!important;border-radius:0!important;box-shadow:none!important;
+  color:var(--t-text2)!important;font:600 11px/1.2 var(--t-ui)!important;letter-spacing:.12em;text-transform:uppercase;transition:border-color .12s,color .12s,background .12s}
+html[data-theme=tactical] .shell.plain :is(.filters button,.noteActions button,.markRead,.pickerButton,.editToggle,.taskActionFooter button,.deleteActions button):hover{border-color:var(--t-amber)!important;color:var(--t-amber)!important;background:var(--t-amber-bg)!important}
+html[data-theme=tactical] .shell.plain .filters{background:transparent!important;border:0!important;box-shadow:none!important}
+html[data-theme=tactical] .shell.plain .filters button.on{background:var(--t-text)!important;color:#000!important;border-color:var(--t-text)!important}
+html[data-theme=tactical] .shell.plain .filters button svg{opacity:.8}
+/* the one primary action on a screen: outlined amber (like DOWNLOAD) or solid white (like TERMINAL) */
+html[data-theme=tactical] .shell.plain :is(.reportTitle button,.taskActionPrimary:not(.danger)){
+  background:var(--t-amber-bg)!important;border:1px solid var(--t-amber)!important;color:var(--t-amber)!important;border-radius:0!important;font:600 11px/1.2 var(--t-ui)!important;letter-spacing:.14em;text-transform:uppercase;box-shadow:none!important}
+html[data-theme=tactical] .shell.plain :is(.reportTitle button,.taskActionPrimary:not(.danger)):hover{background:var(--t-amber-hi)!important}
+html[data-theme=tactical] .shell.plain :is(.danger,.menuDelete){border-color:var(--t-red)!important;color:var(--t-red)!important;background:#ff3b3b12!important;border-radius:0!important}
+html[data-theme=tactical] .shell.plain :is(input,select,textarea,.commandInput){background:var(--t-panel)!important;border:1px solid var(--t-line2)!important;border-radius:0!important;color:var(--t-text)!important}
+html[data-theme=tactical] .shell.plain :is(input,select,textarea):focus{border-color:var(--t-amber)!important;outline:0}
+html[data-theme=tactical] :is(button,a,[tabindex]):focus-visible{outline:1px solid var(--t-amber)!important;outline-offset:2px}
+
+/* ── status pills: outlined, coloured by state (replaces the pastel fills) ─ */
+html[data-theme=tactical] .pill{--c:#868d96;background:transparent!important;color:var(--c)!important;border:1px solid var(--c)!important;border-radius:0!important;
+  font:600 10.5px/1 var(--t-ui)!important;letter-spacing:.13em;text-transform:uppercase;padding:5px 8px!important}
+html[data-theme=tactical] .pill svg{color:var(--c)}
+html[data-theme=tactical] .pill.open{--c:#cfa65a}html[data-theme=tactical] .pill.waiting{--c:#8493a8}html[data-theme=tactical] .pill.active{--c:#5b93d6}
+html[data-theme=tactical] .pill.unfinished{--c:#62a6ad}html[data-theme=tactical] .pill.testing{--c:#4aa8c4}html[data-theme=tactical] .pill.review{--c:#c48a45}
+html[data-theme=tactical] .pill.human_review{--c:#9b8bcc}html[data-theme=tactical] .pill.blocked{--c:#d0625a}html[data-theme=tactical] .pill.done{--c:#52ad86}
+html[data-theme=tactical] .pill.dropped{--c:#838c97}html[data-theme=tactical] .pill.replaced{--c:#8a92b8}html[data-theme=tactical] .pill.deferred{--c:#a095b8}
+html[data-theme=tactical] .stats button i{border-radius:0!important}
+
+/* ── panels: black, hairline, square; one small amber tick in the corner ─ */
+html[data-theme=tactical] .shell.plain :is(.workSheet,.passNote,.peek,article,.briefRows>div,.checkpoints,.papertext,section.recent,section.stats,section.bars,.studyRecord,.studyList,.studyEmpty,.logBand,.ownerFeedback,.revisionPeek){
+  background:var(--t-panel)!important;border:1px solid var(--t-amber-line)!important;border-radius:0!important;box-shadow:none!important;color:var(--t-text2)}
+html[data-theme=tactical] .shell.plain :is(.workSheet,.passNote,section.recent,section.stats,section.bars,.studyRecord):before{display:none!important}
+html[data-theme=tactical] .shell.plain :is(.workSheet,.passNote,section.recent,section.stats,section.bars,.studyRecord){position:relative}
+html[data-theme=tactical] .shell.plain :is(.workSheet,article):hover{border-color:var(--t-amber)!important;background:#161a14!important}
+html[data-theme=tactical] .shell.plain :is(.workSheet,.passNote,.peek,article):after{display:none!important}
+html[data-theme=tactical] .shell.plain .workSheet strong{color:var(--t-text);font-family:var(--t-ui)!important;letter-spacing:.06em;font-weight:500}
+html[data-theme=tactical] .shell.plain .workSheet .top code{color:var(--t-text3)}
+html[data-theme=tactical] .shell.plain .reportTitle{background:transparent!important;border:0!important}
+html[data-theme=tactical] .shell.plain .checkpoints>div,html[data-theme=tactical] .shell.plain .briefRows h3{background:transparent!important}
+html[data-theme=tactical] .shell.plain .bars i,html[data-theme=tactical] .shell.plain .bars button i{border-radius:0!important}
+html[data-theme=tactical] .shell.plain hr,html[data-theme=tactical] .shell.plain :is(.dependencyRule,.startRule){border-color:var(--t-line)!important;background:var(--t-line)}
+
+/* task detail: dependency boxes, owner feedback */
+html[data-theme=tactical] .shell.plain .dependencyTitles>*{background:var(--t-panel)!important;border:1px solid var(--t-amber-line)!important;border-radius:0!important;box-shadow:none!important;color:var(--t-text)!important}
+html[data-theme=tactical] .shell.plain .dependencyTitles>*:first-child,html[data-theme=tactical] .shell.plain .dependencyFamily.current{background:var(--t-amber-bg)!important;border-color:var(--t-amber)!important}
+html[data-theme=tactical] .shell.plain .dependencyTitles *{color:var(--t-text)!important}
+html[data-theme=tactical] .shell.plain .dependencyTitles small{color:var(--t-text3)!important}
+html[data-theme=tactical] .shell.plain .ownerFeedbackHeader{border-bottom:1px solid var(--t-line)}
+
+/* whiteboard chrome (the drawing itself is remapped in drawing.mjs) */
+html[data-theme=tactical] .shell.plain :is(.mapbar,.keyStrip,.windowDock,.drawingKit){background:var(--t-panel)!important;border:1px solid var(--t-line)!important;border-radius:0!important;box-shadow:none!important;color:var(--t-text2)!important}
+html[data-theme=tactical] .shell.plain :is(.mapbar,.keyStrip,.drawingKit) :is(button,span,b,small,div){color:var(--t-text2)!important}
+html[data-theme=tactical] .shell.plain .mapbar button{background:transparent!important;border:1px solid transparent!important;border-radius:0!important;font:600 11px/1 var(--t-ui)!important;letter-spacing:.1em;text-transform:uppercase}
+html[data-theme=tactical] .shell.plain .mapbar button:hover{border-color:var(--t-line3)!important;color:var(--t-text)!important}
+html[data-theme=tactical] .shell.plain .mapbar button[aria-pressed=true],html[data-theme=tactical] .shell.plain .mapbar button.on{border-color:var(--t-amber)!important;color:var(--t-amber)!important;background:var(--t-amber-bg)!important}
+
+/* ── dialogs, settings, menus, notifications ───────────────────────── */
+html[data-theme=tactical] dialog.atlasSheet,html[data-theme=tactical] .fieldPopup,html[data-theme=tactical] .nodeMenu,html[data-theme=tactical] .commandPalette,html[data-theme=tactical] .notificationToast{
+  background:var(--t-panel)!important;border:1px solid var(--t-line2)!important;border-radius:0!important;box-shadow:0 0 0 1px #000,0 24px 60px #000c!important;color:var(--t-text)!important}
+html[data-theme=tactical] dialog.atlasSheet::backdrop{background:#000b}
+html[data-theme=tactical] .atlasSheet .sheetHead h2{font:500 15px/1 var(--t-ui)!important;letter-spacing:.2em;text-transform:uppercase}
+html[data-theme=tactical] .atlasSheet :is(h3){font:600 11px/1.2 var(--t-ui)!important;letter-spacing:.16em;color:var(--t-text)!important}
+html[data-theme=tactical] .atlasSheet :is(p,span,small,label){color:var(--t-text2)}
+html[data-theme=tactical] .atlasSheet .settingsTabs{background:transparent!important;border:0!important;border-bottom:1px solid var(--t-line)!important;border-radius:0!important;padding:0!important;gap:0!important}
+html[data-theme=tactical] .atlasSheet .settingsTabs button{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:var(--t-text3)!important;font:600 11px/1 var(--t-ui)!important;letter-spacing:.16em;text-transform:uppercase}
+html[data-theme=tactical] .atlasSheet .settingsTabs button[aria-selected=true]{color:var(--t-text)!important;background:#ffffff0d!important}
+html[data-theme=tactical] .atlasSheet :is(.settingsDefaultChoices>div,.prefRow>div){background:transparent!important;border:1px solid var(--t-line2)!important;border-radius:0!important;padding:0!important;gap:0!important}
+html[data-theme=tactical] .atlasSheet :is(.settingsDefaultChoices,.prefRow) button{background:transparent!important;border:0!important;border-right:1px solid var(--t-line)!important;border-radius:0!important;box-shadow:none!important;color:var(--t-text3)!important;font:600 10.5px/1 var(--t-ui)!important;letter-spacing:.12em;text-transform:uppercase;padding:9px 12px!important}
+html[data-theme=tactical] .atlasSheet :is(.settingsDefaultChoices,.prefRow) button:last-child{border-right:0!important}
+html[data-theme=tactical] .atlasSheet :is(.settingsDefaultChoices,.prefRow) button[aria-pressed=true]{background:var(--t-text)!important;color:#000!important}
+html[data-theme=tactical] .atlasSheet :is(.settingsDefaultChoices,.prefRow) button:not([aria-pressed=true]):hover{color:var(--t-amber)!important;background:var(--t-amber-bg)!important}
+html[data-theme=tactical] .atlasSheet .prefRow{border-color:var(--t-line)!important}
+html[data-theme=tactical] .atlasSheet :is(.pickList button,.fieldMenu button,.commandResults button){background:transparent!important;border-radius:0!important;color:var(--t-text2)!important}
+html[data-theme=tactical] .atlasSheet :is(.pickList button,.fieldMenu button):hover,html[data-theme=tactical] .atlasSheet .pickList button[aria-current=true]{background:var(--t-amber-bg)!important;color:var(--t-text)!important}
+html[data-theme=tactical] .atlasSheet .sheetHead button{border-radius:0!important}
+html[data-theme=tactical] .unreadBadge,html[data-theme=tactical] .notificationMarker{background:var(--t-amber)!important;color:#000!important;border-radius:0!important}
+
+/* summary rows + helper text */
+html[data-theme=tactical] .shell.plain .changeSummary{background:transparent!important;border:0!important;border-radius:0!important;color:var(--t-text2)!important;text-transform:none!important;letter-spacing:0!important;font:inherit}
+html[data-theme=tactical] .shell.plain .changeSummary:hover{background:var(--t-hover)!important}
+html[data-theme=tactical] .shell.plain .startRule{background:transparent!important;font-family:var(--t-body)!important;color:var(--t-text2)!important}
+html[data-theme=tactical] .shell.plain>nav label{color:var(--t-text2)!important;font:600 10px/1 var(--t-ui)!important;letter-spacing:.2em;text-transform:uppercase}
+
+/* whiteboard tags + status key: pastel chips are inverted into dark tinted chips (hue kept) */
+html[data-theme=tactical] .shell.plain .tagInk{color:#12161c!important;filter:invert(1) hue-rotate(180deg) saturate(1.1);border-radius:0!important;border:1px solid #0003;font:600 11px/1 var(--t-ui)!important;letter-spacing:.08em;text-transform:uppercase}
+html[data-theme=tactical] .shell.plain .keyStrip svg{--c:#8f9bb0;filter:none!important;background:transparent!important;color:var(--c)!important;border:1px solid var(--c);border-radius:0!important;padding:2px;box-sizing:content-box}
+html[data-theme=tactical] .shell.plain .keyStrip span:nth-child(1) svg{--c:#cfa65a}html[data-theme=tactical] .shell.plain .keyStrip span:nth-child(2) svg{--c:#8493a8}
+html[data-theme=tactical] .shell.plain .keyStrip span:nth-child(3) svg{--c:#5b93d6}html[data-theme=tactical] .shell.plain .keyStrip span:nth-child(4) svg{--c:#62a6ad}
+html[data-theme=tactical] .shell.plain .keyStrip span:nth-child(5) svg{--c:#4aa8c4}html[data-theme=tactical] .shell.plain .keyStrip span:nth-child(6) svg{--c:#c48a45}
+html[data-theme=tactical] .shell.plain .keyStrip span:nth-child(7) svg{--c:#9b8bcc}html[data-theme=tactical] .shell.plain .keyStrip span:nth-child(8) svg{--c:#d0625a}
+html[data-theme=tactical] .shell.plain .keyStrip span:nth-child(9) svg{--c:#52ad86}html[data-theme=tactical] .shell.plain .keyStrip span:nth-child(10) svg{--c:#838c97}
+html[data-theme=tactical] .shell.plain .keyStrip span:nth-child(11) svg{--c:#8a92b8}html[data-theme=tactical] .shell.plain .keyStrip span:nth-child(12) svg{--c:#a095b8}
+html[data-theme=tactical] .shell.plain .keyStrip b{color:var(--t-text)!important;font:600 10.5px/1 var(--t-ui)!important;letter-spacing:.1em;text-transform:uppercase}
+
+/* quiet inline actions */
+html[data-theme=tactical] .shell.plain .addField{background:transparent!important;border:0!important;color:var(--t-text3)!important;font:600 10.5px/1 var(--t-ui)!important;letter-spacing:.12em;text-transform:uppercase}
+html[data-theme=tactical] .shell.plain .addField:hover{color:var(--t-amber)!important}
+/* dialog buttons live outside .shell (portal), so they need their own rules */
+html[data-theme=tactical] .atlasSheet :is(.resetPrefs,.reloadPreference,.notificationPreviewButton,.notificationMarkAll,.deleteActions button,.taskActionFooter button){
+  background:transparent!important;border:1px solid var(--t-line2)!important;border-radius:0!important;box-shadow:none!important;color:var(--t-text2)!important;font:600 11px/1.2 var(--t-ui)!important;letter-spacing:.12em;text-transform:uppercase}
+html[data-theme=tactical] .atlasSheet :is(.resetPrefs,.reloadPreference,.notificationPreviewButton):hover{border-color:var(--t-amber)!important;color:var(--t-amber)!important;background:var(--t-amber-bg)!important}
+html[data-theme=tactical] .atlasSheet .taskActionPrimary:not(.danger){background:var(--t-amber-bg)!important;border-color:var(--t-amber)!important;color:var(--t-amber)!important}
+html[data-theme=tactical] .atlasSheet :is(h3){text-transform:uppercase}
+
+/* kind badges (History Update/Note/...): outlined, bright ink per kind instead of dark pastel squares */
+html[data-theme=tactical] .eventKind i{--k:#8493a8;background:transparent!important;color:var(--k)!important;border:1px solid var(--k);border-radius:0!important;filter:none!important;width:22px;height:22px;display:inline-grid;place-items:center}
+html[data-theme=tactical] .eventKind i svg{color:var(--k)!important;stroke:var(--k)!important}
+html[data-theme=tactical] .eventKind[data-kind=Update] i,html[data-theme=tactical] .eventKind[data-kind=Edit] i{--k:#5b93d6}
+html[data-theme=tactical] .eventKind[data-kind=Note] i,html[data-theme=tactical] .eventKind[data-kind=Permission] i,html[data-theme=tactical] .eventKind[data-kind=Suggestion] i{--k:#cfa65a}
+html[data-theme=tactical] .eventKind[data-kind=Contribution] i,html[data-theme=tactical] .eventKind[data-kind=Claim] i,html[data-theme=tactical] .eventKind[data-kind=Created] i{--k:#52ad86}
+html[data-theme=tactical] .eventKind[data-kind=Deleted] i,html[data-theme=tactical] .eventKind[data-kind=Revert] i{--k:#d0625a}
+html[data-theme=tactical] .eventKind[data-kind=Handoff] i{--k:#8493a8}
+html[data-theme=tactical] .eventKind[data-kind="Build sequence"] i{--k:#9b8bcc}
+html[data-theme=tactical] .eventKind[data-kind=Review] i{--k:#c48a45}
+html[data-theme=tactical] .eventKind[data-kind=Hierarchy] i{--k:#62a6ad}
+/* notification type icons (settings + inbox) */
+html[data-theme=tactical] .notificationKindIcon{background:transparent!important;color:var(--t-amber)!important;border:1px solid var(--t-amber-line);border-radius:0!important}
+html[data-theme=tactical] .notificationKindIcon svg{color:var(--t-amber)!important;stroke:var(--t-amber)!important}
+html[data-theme=tactical] .logKind,html[data-theme=tactical] .eventKind{color:var(--t-text)!important}
+
+/* Use installed display fonts for titles. */
+html[data-theme=tactical]{--t-title:'Bahnschrift','Segoe UI',sans-serif}
+html[data-theme=tactical] .shell.plain :is(h1,h2,.logo,.reportTitle h1,.passNote strong,.workSheet strong,section h3,.empty h2,.studyHeading h1){font-family:var(--t-title)!important;font-weight:400!important}
+html[data-theme=tactical] .shell.plain :is(h1,h2){letter-spacing:.06em}
+html[data-theme=tactical] .shell.plain>nav .logo{letter-spacing:.14em;font-size:17px}
+html[data-theme=tactical] .atlasSheet .sheetHead h2{font-family:var(--t-title)!important;font-weight:400!important;letter-spacing:.14em}
+html[data-theme=tactical] .shell.plain section h3{letter-spacing:.14em}
+
+/* ── top-right controls: pills ─────────────────────────────────────── */
+html[data-theme=tactical] .shell.plain .workspace>header :is(.commandTrigger,.readScale,.notificationBell){border-radius:999px!important;overflow:hidden}
+html[data-theme=tactical] .shell.plain .workspace>header .notificationBell{border:1px solid var(--t-line2)!important;background:var(--t-panel)!important;width:38px;height:38px;display:grid;place-items:center;padding:0}
+html[data-theme=tactical] .shell.plain .workspace>header .readScale button{border-radius:999px!important}
+html[data-theme=tactical] .shell.plain .workspace>header .commandTrigger kbd{border-radius:999px!important}
+html[data-theme=tactical] .shell.plain .workspace>header :is(.commandTrigger,.readScale,.notificationBell):hover{border-color:var(--t-amber)!important}
+html[data-theme=tactical] .shell.plain .workspace>header .readScale button:hover{background:var(--t-hover)!important;border:0!important}
+
+/* ── topographic backdrop (topo.jsx): behind everything, never intercepts input ─ */
+html[data-theme=tactical] .topoBackdrop{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none}
+/* page containers are see-through so the backdrop shows; cards/panels inside them stay solid */
+html[data-theme=tactical] .shell.plain .workspace main{background:transparent!important}
+
+/* brighter secondary text and icons everywhere (nothing should read as dimmed) */
+html[data-theme=tactical] .shell.plain :is(.workspace,nav) svg{opacity:1}
+html[data-theme=tactical] .shell.plain .workspace :is(small,.crumb,time,code,.byline,.sessionMeta,.notificationMeta){color:var(--t-text2)!important}
+html[data-theme=tactical] .shell.plain .workspace button svg{color:inherit}
+html[data-theme=tactical] .shell.plain :is(.logo,nav button.current) svg{color:var(--t-amber)}
+html[data-theme=tactical] .shell.plain .mapbar svg,html[data-theme=tactical] .shell.plain .drawingKit svg{color:var(--t-text)!important}
+
+/* quieter, more instrument-like status swatches */
+html[data-theme=tactical] .shell.plain .stats button i{width:9px!important;height:9px!important}
+html[data-theme=tactical] .shell.plain .bars i{opacity:.95}
+html[data-theme=tactical] .shell.plain .atlasSheet :is(.settingsDefault,.settingsOverrides){border:1px solid var(--t-amber-line)!important;border-radius:0!important}
+html[data-theme=tactical] .atlasSheet :is(.settingsDefault,.settingsOverrides){border:1px solid var(--t-amber-line)!important;border-radius:0!important}
+
+/* ── History: rows and search get real padding, no nested amber boxes ─ */
+html[data-theme=tactical] .shell.plain .notebook button.row{background:transparent!important;border:1px solid var(--t-line2)!important;border-radius:0!important;padding:9px 14px!important;color:var(--t-text)!important;box-shadow:none!important}
+html[data-theme=tactical] .shell.plain .notebook button.row:hover{border-color:var(--t-amber)!important;background:var(--t-amber-bg)!important}
+html[data-theme=tactical] .shell.plain :is(div,label):has(>svg+input)>input{border:0!important;background:transparent!important;padding:2px 10px!important;outline:0}
+html[data-theme=tactical] .shell.plain :is(div,label):has(>svg+input){padding:8px 14px!important;border:1px solid var(--t-line2)!important;border-radius:0!important;background:var(--t-panel)!important}
+html[data-theme=tactical] .shell.plain :is(div,label):has(>svg+input):focus-within{border-color:var(--t-amber)!important}
+html[data-theme=tactical] .shell.plain :is(.pickerButton,.extraFilters){padding:8px 14px!important}
+html[data-theme=tactical] .shell.plain .logSheet{padding:24px!important}
+
+/* ── chamfered frames: cut corners (top-right + bottom-left) with a fine inner line ─ */
+html[data-theme=tactical] .shell.plain :is(.workSheet,.passNote,.peek,article,section.recent,section.stats,section.bars,.papertext,.studyRecord,.studyList,.studyEmpty,.logBand,.checkpoints,.briefRows>div,.ownerFeedback,.revisionPeek){
+  border-radius:16px!important;corner-shape:square bevel square bevel;
+  box-shadow:inset 0 0 0 5px var(--t-panel),inset 0 0 0 6px #ffc46b2e!important}
+html[data-theme=tactical] .shell.plain :is(.workSheet,article):hover{box-shadow:inset 0 0 0 5px #161a14,inset 0 0 0 6px #ffc46b55!important}
+html[data-theme=tactical] .shell.plain .reportTitle button,html[data-theme=tactical] .shell.plain .taskActionPrimary:not(.danger){border-radius:10px!important;corner-shape:square bevel square bevel}
+html[data-theme=tactical] dialog.atlasSheet{border-radius:18px!important;corner-shape:square bevel square bevel}
+html[data-theme=tactical] .atlasSheet :is(.settingsDefault,.settingsOverrides){border-radius:12px!important;corner-shape:square bevel square bevel}
+
+/* ── Whiteboard: slim toolbar + one-row icon key (takes ~half the height) ─ */
+html[data-theme=tactical] .shell.plain .workspace .mapbar{min-height:0!important;height:auto!important;padding:3px 10px!important;gap:2px!important;font-size:10.5px!important}
+html[data-theme=tactical] .shell.plain .workspace .mapbar button{padding:5px 10px!important;min-height:0!important;height:28px;font-size:10.5px!important;letter-spacing:.12em;gap:6px}
+html[data-theme=tactical] .shell.plain .workspace .mapbar button svg{width:14px;height:14px}
+html[data-theme=tactical] .shell.plain .workspace .keyStrip{flex-wrap:wrap!important;gap:4px 14px!important;padding:5px 12px!important;min-height:0!important;justify-content:center;overflow:visible;font-size:0!important;line-height:1}
+html[data-theme=tactical] .shell.plain .workspace .keyStrip span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-size:0!important}
+html[data-theme=tactical] .shell.plain .workspace .keyStrip svg{width:12px!important;height:12px!important;padding:2px;box-sizing:content-box}
+html[data-theme=tactical] .shell.plain .workspace .keyStrip b{font-size:10px!important;letter-spacing:.1em}
+
+/* sidebar project picker: never cut the project name */
+html[data-theme=tactical] .shell.plain>nav .pickerButton{letter-spacing:.06em!important;font-size:10.5px!important;padding:8px 10px!important;gap:6px}
+html[data-theme=tactical] .shell.plain>nav .pickerButton span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* narrow windows: tighter toolbar and key so nothing clips */
+@media(max-width:1100px){
+ html[data-theme=tactical] .shell.plain .workspace .mapbar{flex-wrap:wrap}
+ html[data-theme=tactical] .shell.plain .workspace .keyStrip{gap:4px 10px!important}
+ html[data-theme=tactical] .shell.plain .workspace .keyStrip b{letter-spacing:.06em}
+}
+
+/* popups: notifications + command palette share the amber chamfered frame */
+html[data-theme=tactical] :is(.commandPalette,dialog.notificationSheet){background:var(--t-panel)!important;border:1px solid var(--t-amber)!important;border-radius:14px!important;corner-shape:square bevel square bevel;box-shadow:inset 0 0 0 5px var(--t-panel),inset 0 0 0 6px #ffc46b2e,0 18px 50px #000c!important}
