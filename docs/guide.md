@@ -6,9 +6,23 @@ Install [Python 3.11 or newer](https://www.python.org/downloads/) with SQLite su
 
 ### Windows
 
-Double-click **Start Atlas.cmd**. From PowerShell you can also run `python -B atlas.py --desktop`.
+**Run the packaged app.** Look for `Atlas-Windows-x64.zip` under [Releases → Assets](https://github.com/vanatorr/Atlas/releases). Extract the entire folder and double-click **Start Atlas.cmd**. The launcher passes your Python interpreter to `desktop/Atlas.exe`. Keep the executable in place so it can find the local service and dashboard.
 
-The Windows window uses Rust and Microsoft Edge WebView2. Install the WebView2 runtime if your machine lacks it. The launcher uses a packaged `desktop/Atlas.exe` if supplied. The GitHub source ZIP builds it from [rust-desktop](../rust-desktop/) on first use, so install stable Rust with the MSVC toolchain, Visual Studio C++ Build Tools and the Windows SDK first. That initial build needs the locked Cargo dependencies. Afterward, keep using the launcher to select the correct Python interpreter.
+Both Windows builds need Python 3.11+ with SQLite, [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) and the [Visual C++ x64 runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe). If Windows reports a missing `VCRUNTIME140` DLL, install or repair the x64 runtime.
+
+**Compile from source.** The [source ZIP](https://github.com/vanatorr/Atlas/archive/refs/heads/main.zip) omits `Atlas.exe`. Install these additional tools before launching it.
+
+1. [Visual Studio Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) with **Desktop development with C++**. Include the MSVC x64 compiler and linker and a Windows SDK.
+2. [Rust via rustup](https://rustup.rs/) with Cargo and the stable `x86_64-pc-windows-msvc` toolchain.
+
+Open a new PowerShell window in the extracted folder. **Start Atlas.cmd** builds the app automatically on first run. To build and launch it manually from a clean source checkout, run
+
+```powershell
+cargo build --release --locked --manifest-path rust-desktop/Cargo.toml
+python -B atlas.py --desktop
+```
+
+Cargo downloads missing dependencies on the first build. The launcher checks `desktop/Atlas.exe` first, then `rust-desktop/target/release/atlas.exe`. After editing Rust code, repeat the Cargo command to rebuild. Node.js and npm are only needed to [rebuild the dashboard](#verify-or-rebuild).
 
 ### macOS
 
