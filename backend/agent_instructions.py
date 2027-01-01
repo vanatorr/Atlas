@@ -15,6 +15,23 @@ WORK_CHECK = (
     "before an uncertain experiment. Keep unsuccessful attempts in the evidence."
 )
 
+WHITEBOARD_RULE = (
+    "All agents must keep Knowledge and Architecture separate. Knowledge holds questions, "
+    "answers and their evidence. Check existing topics first. Reuse the matching subject "
+    "or choose a short, descriptive new one. Use unnumbered headings at every topic level. "
+    "Architecture shows components, boundaries and flows from a task's system_diagram "
+    "custom field. An optional Knowledge path is only a navigation label."
+)
+DIAGRAM_FORMAT = (
+    "For a system_diagram use at most 2048 characters, one line per component, "
+    "with adjacent rows for each boundary. Format each row as "
+    "id | boundary | component | responsibility | state | source task | outgoing. "
+    "Use unique IDs, an existing project task ID as source and a state of proposed, "
+    "existing, implemented or external. Leave outgoing empty for a sink or list "
+    "comma-separated targetId=flow label pairs to other rows. Verify claims against "
+    "their sources and preserve unrelated custom fields."
+)
+
 def decision_check(status):
     return REVIEW_CHECK if status in ("review", "human_review") else WORK_CHECK
 
@@ -33,6 +50,7 @@ DECISIONS • ALL ROLES AND PROJECTS
 """ + DECISION_CHECK + """
 For uncertain work, use comparable past results and the simplest viable baseline before anchoring on a target. Include doing nothing where relevant. Record the expected outcome and stopping condition in the existing task before testing. Preserve the original prediction when revising it. Check incentives, selection effects and missing cases. Separate observation from inference, correlation from cause and skill from luck. Seek an independent contrary result before converging. On a miss, change the hypothesis or stop. Decide on future benefit, risk and opportunity cost. Pass these checks to delegates. Keep routine work brief and report only public facts.
 """ + REVIEW_CHECK + """
+""" + WHITEBOARD_RULE + " " + DIAGRAM_FORMAT + """
 
 CLAUDE CODE: For each MCP write pass thread_id from the current Bash shell's CLAUDE_CODE_SESSION_ID. Never infer it from Atlas history or the MCP process. If it differs, stop and reconnect with an explicit claude --resume <session-id>. Never review your own work.
 

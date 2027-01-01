@@ -1,4 +1,6 @@
+import {ShareProject} from "./ShareProject"
 import {Research,ResearchLinks} from './Research'
+import Knowledge from './Knowledge'
 import {partition,isResearch} from './research.mjs'
 import {FlaskConical} from 'lucide-react'
 import {useStartup} from './startup'
@@ -29,7 +31,6 @@ import {project,isGame,endpoint,ProjectSwitch,agentName,switchProject,enteringPr
 import checks from '../checks.json'
 import React,{useState as state,useEffect as effect,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
-import Topo from './topo'
 import {BookOpen,Radio,WifiOff,Pin,RefreshCw,Mountain,ChevronRight,ChevronLeft,ArrowUpRight,ArrowRight,Search,Network,History,ListFilter,PanelsTopLeft,PenTool,PanelLeft,X,Layers,GitCommitHorizontal,FileText,Clipboard,Link2,ChevronDown,Clock3,TriangleAlert,UserRound,Minus,Square,Copy} from 'lucide-react'
 import {AreaBars,Stats,Pill,meta,badges,areas,stateOf} from './graph'
 import '@fontsource-variable/inter/index.css'
@@ -44,8 +45,7 @@ import './notebook.css'
 import './controls.css'
 import './fit.css'
 import './motion.css'
-import './tactical-auto.css'
-import './tactical.css'
+import {Welcome,useWelcome} from './Welcome'
 import {useScale,ScaleBar} from './scale'
 function Detail({id,db,deleted,open,seq,close,diagram}){
 const brief=db[id], [record,remember]=state(null),[failure,fail]=state(false),[retry,again]=state(0)
@@ -114,7 +114,7 @@ function useNav(){
 const [page,Page]=state(history.state?.atlas&&history.state.project===project?{...history.state,view:history.state.view==='Excalidraw'?'Whiteboard':history.state.view}:home)
 effect(()=>{
  if(history.state?.project!==project)history.replaceState({...home,atlas:true,project},'')
- const pop=e=>Page(e.state?.atlas?{...e.state,view:e.state.view==='Excalidraw'?'Whiteboard':e.state.view}:home)
+ const pop=e=>Page(e.state?.atlas&&e.state.project===project?{...e.state,view:e.state.view==='Excalidraw'?'Whiteboard':e.state.view}:home)
  const key=e=>{if(document.querySelector('dialog[open]')||window.atlasInlineDraft)return;if(e.altKey&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();history.go(e.key==='ArrowLeft'?-1:1)}}
  window.addEventListener('popstate',pop);window.addEventListener('keydown',key)
  return()=>{window.removeEventListener('popstate',pop);window.removeEventListener('keydown',key)}
@@ -184,14 +184,18 @@ const requestTaskAction=async(kind,task)=>{
 }
 const requestStatus=task=>requestTaskAction('status',task),requestFeedback=task=>requestTaskAction('feedback',task)
 const [data,D]=state(null),[online,O]=state(false),[mini,M]=state(false)
-useStartup(!!data)
-const native=useNativeWindow(!!data)
+const [page,routePage]=useNav()
+const {mode:pageMode,settings,save}=useAppearance(pageName(page))
+const welcome=useWelcome(settings,save)
+const mode=welcome.theme||pageMode
+useStartup(!!data||!!welcome.theme)
+const native=useNativeWindow(!!data||!!welcome.theme)
 const showPalette=async()=>{
  if(window.atlasInlineDraft&&!await window.atlasInlineDraft.finish())return
  setPalette(true)
 }
-const [page,routePage]=useNav()
 const route=async(...args)=>{
+ if(welcome.theme)return false
  if(window.atlasInlineDraft&&!await window.atlasInlineDraft.finish())return
  endInline()
  routePage(...args)
@@ -202,7 +206,6 @@ const navBack=async()=>{
  history.back()
 },{id,view,area,status,q,focus}=page
 const zoom=useScale(pageName(page),!!data)
-const {mode,settings,save}=useAppearance(pageName(page))
 const {prefs:notificationPrefs,save:saveNotificationPrefs}=useNotificationPreferences()
 const I=id=>id?route({id}):page.id&&(page.depth?navBack():route({id:''})),F=focus=>route({focus}),S=status=>route({status}),Q=q=>route({q})
 const clickTask=useTaskClick(I)
@@ -233,6 +236,10 @@ React.useLayoutEffect(()=>{
  const timer=setTimeout(()=>document.documentElement.classList.remove('atlasProjectEntering'),320)
  return ()=>{clearTimeout(timer);document.documentElement.classList.remove('atlasProjectEntering')}
 },[!!data])
+if(welcome.theme)return <Appearance.Provider value={mode}><div className={'shell welcomeStage '+mode+(native.host?.customChrome?' customChrome':'')}>
+ {native.host?.customChrome&&<div className="welcomeTop" {...native.drag}><Native windowState={native}/></div>}
+ <Welcome {...welcome}/>
+</div></Appearance.Provider>
 if(!data)return <div className="projectLoading" role="status"><div><img src={atlasMark} width="30" height="30" alt=""/><span>Opening project…</span></div><ProjectSwitch/></div>
 const {events,seq,notes={},deleted={},milestones=[],completed_by={}}=data,db=Object.fromEntries(all.map(t=>[t.id,t])),names=[...new Set(tasks.map(t=>t.area))],recent=events.filter(e=>e.action!=='seed')
 const go=(view,area='',status='',q='')=>route({view,area,status,q,id:'',study:''},!!q&&!!page.q&&!id)
@@ -241,6 +248,7 @@ const openNotification=async alert=>{
  if(window.atlasInlineDraft&&!await window.atlasInlineDraft.finish())return false
  if(alert.project===project){
   if(!db[alert.task_id])return false
+  if(welcome.theme)return false
   endInline();routePage({id:alert.task_id})
   return true
  }
@@ -256,7 +264,9 @@ const openNotification=async alert=>{
   return switchProject(alert.project,{...home,atlas:true,project:alert.project,view:'Tasks',id:alert.task_id,q:alert.task_id})
  }catch{return false}
 }
-const choose=a=>go('Tasks',a),filter=s=>go('Tasks','',s),diagram=focus=>route({focus,view:'Whiteboard',id:'',area:'',q:'',status:''})
+const choose=a=>go('Tasks',a),filter=s=>go('Tasks','',s),diagram=(focus,query='')=>route({focus,view:'Whiteboard',id:'',area:'',q:'',status:'',knowledge:{query}})
+const knowledgeMode=focus==='knowledge'||focus==='architecture'
+const knowledgeChange=(patch,replace)=>route({knowledge:{...page.knowledge,...patch}},replace)
 const locate=task=>{
  if(window.atlasEditing)return
  if(isResearch(db[task]))return route({view:'Research',study:task,id:'',q:'',area:'',status:''})
@@ -279,12 +289,12 @@ return <Appearance.Provider value={mode}><InlineContext.Provider value={{request
 <nav><div className="logo" aria-label="Atlas" {...native.drag}><img src={atlasMark} width="28" height="28" alt=""/><span>Atlas</span></div>
 {nav('Overview',PanelsTopLeft)}{nav('Whiteboard',Network)}{nav('Tasks',ListFilter)}{nav('Research',FlaskConical)}{nav('History',History)}
 <div className="departmentList"><label>Departments</label>{names.map(k=>{let [Icon,title]=areas[k]||[Layers,k.replace(/^\d+\s+/, '')];return <button key={k} title={title} className={area===k?'current':''} onClick={()=>choose(k)}><DepartmentMark name={k} fallback={Icon} size={17}/><span>{title}</span><small>{tasks.filter(t=>t.area===k).length}</small></button>})}
-</div><footer className="sidebarUtilities"><ProjectSwitch/><Settings {...{settings,save}} onReload={native.reload} notificationSettings={<NotificationSettings prefs={notificationPrefs} save={saveNotificationPrefs}/>}/></footer></nav>
-<div className="workspace" style={{"--reading":zoom.value}}><header {...native.drag}><button aria-label="Toggle sidebar" onClick={()=>M(!mini)}><PanelLeft size={18}/></button><button aria-label="Back" onClick={navBack} disabled={!page.depth}><ChevronLeft size={18}/></button><button aria-label="Forward" onClick={async()=>{if(!window.atlasInlineDraft||await window.atlasInlineDraft.finish()){endInline();history.forward()}}}><ChevronRight size={18}/></button><b className="pageTitle">{id?'Task detail':areas[area]?.[1]||area||view}</b><div className="headerSpace" aria-hidden="true"/><button type="button" className="commandTrigger" onClick={showPalette} title="Search Atlas (⌘K / Ctrl+K)" aria-label="Search Atlas (⌘K / Ctrl+K)"><Search size={16}/><kbd>⌘K / Ctrl K</kbd></button>{(id||view!=='Whiteboard')&&<ScaleBar {...zoom}/>}<Team online={online} locate={locate} open={I}/><Notifications prefs={notificationPrefs} onOpenTask={openNotification}/><Native windowState={native}/></header>
-{id&&db[id]?<Detail key={id} {...{id,db,deleted,seq,open:I,close:()=>I(''),diagram}}/>:view==='Research'?<Research tasks={research} db={db} deleted={deleted} open={I} query={q} selected={page.study} change={(q,study)=>route({q,study},true)}/>:view==='Overview'?<Overview {...{deleted,notes,milestones,locate,scale:zoom.value,tasks:plan,db,choose,filter,seq,I,diagram}}/>:view==='Whiteboard'?<Canvas notes={notes} milestones={milestones} spot={page.spot} stamp={page.stamp} {...{tasks:all,plan,db,focus,F,open:I,seq,events,latest:recent.find(e=>db[e.task_id])}}/>:<main key={view+area} className="notebook">
+</div><footer className="sidebarUtilities"><ProjectSwitch/><Settings {...{settings,save}} onWelcome={welcome.open} onReload={native.reload} notificationSettings={<NotificationSettings prefs={notificationPrefs} save={saveNotificationPrefs}/>}/></footer></nav>
+<div className="workspace" style={{"--reading":zoom.value}}><header {...native.drag}><button aria-label="Toggle sidebar" onClick={()=>M(!mini)}><PanelLeft size={18}/></button><button aria-label="Back" onClick={navBack} disabled={!page.depth}><ChevronLeft size={18}/></button><button aria-label="Forward" onClick={async()=>{if(!window.atlasInlineDraft||await window.atlasInlineDraft.finish()){endInline();history.forward()}}}><ChevronRight size={18}/></button><b className="pageTitle">{id?'Task detail':areas[area]?.[1]||area||view}</b><div className="headerSpace" aria-hidden="true"/><button type="button" className="commandTrigger" onClick={showPalette} title="Search Atlas (Ctrl+K)" aria-label="Search Atlas (Ctrl+K)"><Search size={16}/><kbd>Ctrl K</kbd></button>{(id||view!=='Whiteboard')&&<ScaleBar {...zoom}/>}<ShareProject/><Team online={online} locate={locate} open={I}/><Notifications prefs={notificationPrefs} onOpenTask={openNotification}/><Native windowState={native}/></header>
+{id&&db[id]?<Detail key={id} {...{id,db,deleted,seq,open:I,close:()=>I(''),diagram}}/>:view==='Research'?<Research tasks={research} db={db} deleted={deleted} open={I} query={q} selected={page.study} change={(q,study)=>route({q,study},true)}/>:view==='Overview'?<Overview {...{deleted,notes,milestones,locate,scale:zoom.value,tasks:plan,db,choose,filter,seq,I,diagram}}/>:view==='Whiteboard'&&knowledgeMode?<Knowledge tasks={all} db={db} focus={focus} F={F} open={I} page={page.knowledge||{}} change={knowledgeChange}/>:view==='Whiteboard'?<Canvas notes={notes} milestones={milestones} spot={page.spot} stamp={page.stamp} {...{tasks:all,plan,db,focus,F,open:I,seq,events,latest:recent.find(e=>db[e.task_id])}}/>:<main key={view+area} className="notebook">
 {view==='History'?<><label>Project journal</label><h1>Change history</h1><Journal {...{seq,db:{...db,...notes,...deleted},open:I,recent}}/></>
 :<><label className="accent">{area?'Department':'Task index'}　/　{visible.length} {visible.length===1?'task':'tasks'}</label><h1>{areas[area]?.[1]||area||'All work'}</h1><p>{areas[area]?.[2]||'Select a task for its evidence, prerequisites, next action and history.'}</p>
 <div className="filters"><button className={!status?'on':''} onClick={()=>S('')}>All</button>{Object.keys(meta).map(k=><button className={status===k?'on':''} key={k} onClick={()=>S(k)}>{React.createElement(badges[k][0],{size:15})}{meta[k][0]}</button>)}</div>{rows(visible)}{!visible.length&&<button onClick={()=>go('Tasks')}>Clear filters</button>}</>}
 </main>}</div></div></Reports></IconRegistry.Provider>
  {taskAction?.kind==='status'&&<TaskStatusEditor key={taskAction.task.id} task={taskAction.task} db={db} refresh={refresh} close={()=>setTaskAction(null)}/>} {taskAction?.kind==='feedback'&&<OwnerFeedbackEditor key={taskAction.task.id} task={taskAction.task} refresh={refresh} close={()=>setTaskAction(null)}/>} {deletion&&<DeleteTask {...deletion} refresh={refresh} close={()=>setDeletion(null)} after={removed=>{if(id===removed)go(isResearch(deletion.task)?'Research':'Tasks')}}/>}{palette&&<CommandPalette {...{tasks:all,names,go,diagram,openTask:I,close:()=>setPalette(false)}}/>}{editHistory.notice&&<div className="editNotice" role="status">{editHistory.notice}</div>}</InlineContext.Provider></Appearance.Provider>}
-createRoot(document.getElementById('root')).render(<><Topo/><App/></>)
+createRoot(document.getElementById('root')).render(<App/>)

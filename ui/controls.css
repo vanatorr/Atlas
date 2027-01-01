@@ -114,9 +114,33 @@
 .shell.plain .workspace :is(.passNote strong,.passNote span,.peek h3,.papertext h3){font-family:'Inter Variable',sans-serif!important}
 .shell.plain .workspace .peek:after{display:none}
 
-/* Keep the third appearance choice reachable at compact widths. */
-.settingsDefaultChoices>div,.settingsOverrides .prefRow>div{flex-wrap:wrap}
-@media(max-width:580px){
- .settingsOverrides .prefRow{grid-template-columns:1fr}
- .settingsOverrides .prefRow>div{justify-content:flex-start}
+/* All themes show the same samples before the default changes. */
+.settingsSheet .settingsDefault{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+.settingsSheet .settingsDefaultChoices{min-width:0}
+.settingsSheet .settingsDefaultChoices>div{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;background:transparent;padding:0}
+.settingsSheet .settingsDefaultChoices button{
+ position:relative;display:flex;align-items:center;justify-content:center;min-width:0;flex-wrap:wrap;
+ padding:7px 7px 10px;gap:8px;font-size:13px;line-height:1.4;border:1px solid #d8d5ca;border-radius:7px
 }
+.settingsSheet.paper .settingsDefaultChoices button{background:#f9f7ef}
+.settingsSheet.paper .settingsDefaultChoices button[aria-pressed=true]{background:#fffef7;border-color:#317566;color:#21574d}
+.settingsSheet.plain .settingsDefault .settingsDefaultChoices>div{background:transparent}
+.settingsSheet.plain .settingsDefaultChoices button{background:#f4f6f8;border-color:#d6dee5}
+.settingsSheet.plain .settingsDefault .settingsDefaultChoices button[aria-pressed=true]{border-color:#247365;color:#185449}
+.settingsSheet .settingsDefaultChoices button:focus-visible{outline:2px solid #43a69b;outline-offset:2px}
+.settingsSheet .settingsDefaultChoices button::before{
+ content:"";display:block;width:100%;height:53px;border-radius:4px;
+ background:radial-gradient(#ccd1c4 1px,transparent 1.2px) 0 0/10px 10px,#fcf9ec;
+}
+.settingsSheet .settingsDefaultChoices button[data-look=plain]::before{background:#eff1f4}
+.settingsSheet .settingsDefaultChoices button::after{
+ content:"";position:absolute;top:20px;left:24%;right:24%;height:10px;background:#ffeb92;box-shadow:0 14px #bce5dc;transform:rotate(-5deg);border-radius:2px
+}
+.settingsSheet .settingsDefaultChoices button[data-look=plain]::after{transform:none;background:#fff;box-shadow:0 14px white,0 0 0 1px #d0d8e3,0 14px 0 1px #d0d8e3}
+@media(max-width:500px),(max-height:735px){
+ .settingsSheet .settingsDefaultChoices>div{gap:5px}
+ .settingsSheet .settingsDefaultChoices button{font-size:11px;padding:5px 3px 8px;gap:6px}
+ .settingsSheet .settingsDefaultChoices button::before{height:38px}
+ .settingsSheet .settingsDefaultChoices button::after{height:8px;top:13px}
+}
+@media(max-width:440px){.settingsSheet .settingsDefaultChoices button svg{display:none}}

@@ -1,0 +1,24 @@
+.atlasSheet.teamLaunch{width:min(404px,calc(100vw - 26px));max-height:92dvh;overflow:auto;padding:22px 24px}
+.teamLaunchBody{display:flex;flex-direction:column;min-height:0;padding:16px 4px 8px;gap:10px;overflow:auto}
+.teamLaunchBody h3{margin:0;font:630 18px/1.4 system-ui,sans-serif;overflow-wrap:anywhere}
+.teamLaunchBody p,.teamLaunchBody output{margin:0;font:400 14px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+.teamLaunchBody p{display:flex;gap:8px;align-items:baseline;opacity:.84}
+.teamLaunchBody p svg{flex:none;align-self:flex-start;margin-top:3px}
+
+
+.teamLaunchBody .teamPrimary:disabled{cursor:progress;opacity:.7}
+.teamLaunchBody output{font-size:13px}
+
+.shell .workspace>header .atlasShareAction{height:30px;width:auto;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;flex:none;border:1px solid #aab7c4;border-radius:5px;background:#fff;color:#253e55;font:600 13px/1.25 system-ui,sans-serif;cursor:pointer;box-shadow:none;transform:none;transition:none}
+.shell .workspace>header .atlasShareAction:hover{background:#e8eef3;color:#142739;border-color:#8195a7;transform:none;box-shadow:none}
+.shell .workspace>header .atlasShareAction::before,.shell .workspace>header .atlasShareAction::after{display:none}
+.shell .workspace>header .atlasShareAction svg{color:currentColor}
+.atlasSheet.teamLaunch .teamLaunchBody button.teamPrimary{margin-top:10px;display:flex;align-items:center;justify-content:center;gap:7px;color:white;background:#1b524e;border:1px solid #1b524e;border-radius:5px;min-height:43px;font:600 14px/1.4 system-ui,sans-serif;cursor:pointer;transition:none;transform:none}
+.atlasSheet.teamLaunch .teamLaunchBody .teamPrimary:hover{background:#143e3b;color:#fff}
+.atlasSheet.teamLaunch .teamLaunchBody .teamPrimary:disabled{cursor:progress;opacity:.78}
+@media(max-width:880px){.shell .workspace>header .atlasShareAction span{display:none}.shell .workspace>header .atlasShareAction{padding:0 7px}}
+
+
+.teamLaunchBody .teamPair{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px}
+.teamLaunchBody .teamPair strong{letter-spacing:.1em;font-size:19px;user-select:all}
+.atlasSheet.teamLaunch .teamLaunchBody p{margin-top:0;font-size:13px;}

@@ -1,0 +1,7 @@
+steps:
+- name: gcr.io/cloud-builders/docker
+  args: ['build', '-t', '$LOCATION-docker.pkg.dev/$PROJECT_ID/atlas-sharing/atlas:$BUILD_ID', '.']
+images: ['$LOCATION-docker.pkg.dev/$PROJECT_ID/atlas-sharing/atlas:$BUILD_ID']
+options:
+  logging: CLOUD_LOGGING_ONLY
+timeout: 600s

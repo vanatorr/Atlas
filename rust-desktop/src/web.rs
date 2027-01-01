@@ -183,8 +183,6 @@ impl Browser {
                             "\"atlas:drag\"" => a.caption_drag(),
                             "\"atlas:toggle-pin\"" => a.toggle(),
                             "\"atlas:reload\"" => a.connect(),
-                            "\"atlas:theme-dark\"" => a.set_theme(true),
-                            "\"atlas:theme-light\"" => a.set_theme(false),
                             json if json.starts_with('{') => a.alerts.receive(a.hwnd, json),
                             _ => {}
                         }

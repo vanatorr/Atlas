@@ -656,6 +656,8 @@ def change(action, task_id, expected_revision, desk, reason, thread_id="", **opt
         rev = old["revision"]
         check(rev == expected_revision, f"Revision conflict. Read {task_id} at revision {rev} before retry")
         check("claim_thread" in old, "Legacy task lacks claim metadata. Ask the project owner to recover it.")
+        from knowledge import guard
+        guard(db, who, action, task_id, tasks)
         if action == "contribute":
             check(old["status"] == "active" and has_claim(old), "Requires an active claim")
             check(not options, "A contribution cannot change the task")

@@ -1,0 +1,68 @@
+.settingsFooter .welcomeLink{margin-right:auto}
+.settingsFooter:has(.welcomeLink){flex-wrap:wrap}
+.shell.welcomeStage{
+ position:fixed;inset:0;display:block;min-width:0;overflow:auto;background:#f5f7fb;color:#23334b;
+}
+.shell.welcomeStage.paper{background:#fffcf3 radial-gradient(#d6d6cb 1px,transparent 1.1px) 0 0/19px 19px}
+.welcomeStage main.welcomeSpace{
+ display:flex;flex-direction:column;min-height:100dvh;height:auto;width:100%;padding:clamp(28px,6vh,72px) clamp(20px,7vw,120px);
+ background:transparent;overflow:visible;
+}
+.welcomeSpace .welcomeSheet{width:min(100%,900px);margin:auto;padding:0;border:0;box-shadow:none;color:inherit}
+.paper .welcomeSpace .welcomeSheet{background:#fffcf3;padding:clamp(16px,3vw,40px)}
+.welcomeStage .welcomeBrand{padding-bottom:clamp(12px,2vh,26px);border-bottom:1px solid #8795ac45}
+.welcomeStage .welcomeSheet h1{font-size:clamp(30px,3.5vw,48px)}
+.welcomeStage .welcomeSample{min-height:clamp(130px,24vh,235px)}
+.welcomeStage .welcomePrompt textarea{height:clamp(155px,34dvh,380px)}
+.welcomeStage .welcomePrompt button,.welcomeStage .welcomeNext:enabled{background:#154d49;color:#fff;border:1px solid transparent;border-radius:5px}
+.welcomeStage .welcomeNext:disabled{cursor:not-allowed;opacity:.5}
+.welcomeStage .welcomePrompt button:hover,.welcomeStage .welcomeNext:enabled:hover{background:#0e3635}
+.welcomeStage.customChrome .welcomeSpace{padding-top:max(48px,7vh)}
+.welcomeStage .windowDock{position:absolute;top:0;right:0}
+.welcomeStage .welcomeTop{height:38px;position:relative;flex:none;background:transparent}
+.welcomeStage:has(.welcomeTop) main.welcomeSpace{min-height:calc(100dvh - 38px)}
+@media(max-width:710px){.welcomeStage .welcomeSample{min-height:80px}}
+.welcomeBrand,.welcomeActions,.welcomeOptionName,.welcomePrompt>div{
+ display:flex;align-items:center;gap:9px;
+}
+.welcomeBrand{font-size:19px;font-weight:660;letter-spacing:-.04em}
+.welcomeBrand span{margin-left:auto;font-size:12px;color:#56637a;font-weight:550;letter-spacing:0}
+.welcomeSheet h1{margin:26px 0 9px;font-size:clamp(24px,3vw,31px);line-height:1.25;outline:none}
+.paper .welcomeSheet h1{font:500 clamp(27px,3.3vw,36px)/1.2 "Architects Daughter","Segoe Print",cursive;letter-spacing:-.02em}
+.welcomeSheet p{font:14px/1.55 'Inter Variable',sans-serif;color:#45556b;overflow-wrap:anywhere;margin:0 0 22px}
+.welcomeSheet .welcomeHint{font-size:12px;color:#58677a;margin:13px 0 24px}
+.welcomeOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.welcomeSheet .welcomeOption{
+ display:block;padding:4px;background:#fff;border:1px solid #cacfd6;
+ color:#24344a;border-radius:11px;overflow:hidden;
+}
+.welcomeOption[aria-pressed=true]{border-color:#5148b5;box-shadow:0 0 0 1px #5148b5}
+.welcomeSheet .welcomeOption:hover{background:#f2f0ff;border-color:#5148b5}
+.welcomeSample{display:grid;gap:6px;align-content:center;justify-content:center;min-height:126px;border-radius:7px;background:#f2f4f7}
+.welcomeSample>span{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:550;border:1px solid #d5dbe4;border-radius:6px;background:#fff;padding:7px 10px}
+.welcomeSample svg{color:#147461}
+.welcomeDot{margin:0 2px;border:1.5px solid #536175;border-radius:50%;width:12px;height:12px}
+.welcomeOption.paper .welcomeSample{background:#fffced radial-gradient(#d0cfc7 1px,transparent 1.2px) 0 0/15px 15px}
+.welcomeOption.paper .welcomeSample>span{background:#fff0a9;border-radius:2px;border:0;box-shadow:1px 2px 3px #57440925;transform:rotate(-3deg);font:15px 'Architects Daughter','Segoe Print',cursive}
+.welcomeOption.paper .welcomeSample>span+span{background:#dff1ed;transform:translateX(5px) rotate(2deg)}
+.welcomeOptionName{padding:12px 9px 8px;font-size:14px;font-weight:600}
+.welcomeRadio{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;margin-left:auto;border:1px solid #a6afbf}
+[aria-pressed=true] .welcomeRadio{background:#5148b5;color:white;border-color:#5148b5}
+.welcomeActions{justify-content:space-between;border-top:1px solid #dadbd7;padding-top:18px}
+.welcomeActions button,.welcomePrompt button{padding:10px 12px;font-weight:580;font-size:13px;justify-content:center}
+.welcomePrompt button{padding:7px 9px;color:#5148b5}
+.welcomeActions .welcomeNext{background:#23334b;color:#fff;padding:12px 17px}
+.welcomeActions .welcomeNext:hover{background:#384e6c}
+.welcomePrompt{border:1px solid #cbd0d8;border-radius:9px;overflow:hidden;background:#fff}
+.welcomePrompt>div{justify-content:space-between;padding:7px 8px 7px 15px;border-bottom:1px solid #e4e6e9;background:#f7f8fa;font-size:13px}
+.welcomePrompt textarea{display:block;width:100%;height:clamp(145px,29dvh,250px);resize:none;font:13px/1.6 'Inter Variable',sans-serif;color:#34435a;background:white;border:0;padding:13px 15px;scrollbar-width:thin;outline-offset:-3px}
+.welcomePrompt textarea:focus-visible,.welcomeSheet button:focus-visible{outline:3px solid #655ac5;outline-offset:-3px}
+@media(max-width:610px){
+ .welcomeOptions{grid-template-columns:1fr}
+ .welcomeSample{min-height:95px}
+ .welcomeSheet h1{margin-top:18px}
+ .welcomeActions,.welcomePrompt>div{flex-wrap:wrap}
+ .welcomeActions button,.welcomeActions .welcomeNext{padding:9px}
+}
+
+@media(max-width:710px){.welcomeOptions{grid-template-columns:1fr}.welcomeSample{min-height:88px}}

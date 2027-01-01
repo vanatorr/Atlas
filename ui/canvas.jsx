@@ -1,4 +1,5 @@
 import {StatusPill,OwnerFeedback} from './taskActions'
+import {KnowledgeTabs} from './Knowledge'
 import {ListChecks} from 'lucide-react'
 import {InlineContext,InlineEditor,InlineField,recordContext,recordDoubleClick,recordHover} from './InlineEdit'
 import {TaskFields} from './TaskFields'
@@ -45,6 +46,12 @@ function moveCamera(api,target){
  }
  cameraAnimations.set(api,requestAnimationFrame(frame))
 }
+// The task grid starts below a screen-space heading, even when the drawing is zoomed out.
+function categoryInset(scale){
+ const font=Math.min(40,Math.max(15,Math.round(40*scale)))
+ return Math.ceil(3*font*1.16)+2*Math.max(5,font*.28)+24
+}
+
 function DependencyTitles({api,scene}){
  const [,refresh]=useState(0)
  React.useLayoutEffect(()=>{
@@ -67,10 +74,11 @@ function DependencyTitles({api,scene}){
    }
    heading=heading.charAt(0).toUpperCase()+heading.slice(1)
    const focus=()=>{
-    const next=Math.max(.025,Math.min(1.15,(state.width-36)/c.width,(state.height-70)/c.height))
-    moveCamera(api,{zoom:{value:next},scrollX:(state.width/next-c.width)/2-c.x,scrollY:55/next-c.y})
+    const fitWidth=Math.min(1.15,(state.width-36)/c.width)
+    const next=Math.max(.025,Math.min(fitWidth,(state.height-categoryInset(fitWidth)-15)/c.height))
+    moveCamera(api,{zoom:{value:next},scrollX:(state.width/next-c.width)/2-c.x,scrollY:categoryInset(next)/next-c.y})
    }
-   return <div className={'dependencyTitle'+(distant?' distantTitle':'')} key={c.x+'-'+c.y} title={'Focus '+c.name+' · '+c.count+' tasks'} role="button" tabIndex={0} onClick={focus} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();focus()}}} style={{left,width,top,'--category-font':fontSize+'px'}}><div className="dependencyHeading"><strong>{String(c.index).padStart(2,'0')} · {heading}</strong>{width>230&&<small>{c.count} tasks</small>}</div><div className="dependencyRule"/></div>
+   return <div className={'dependencyTitle'+(distant?' distantTitle':'')} key={c.x+'-'+c.y} title={'Focus '+c.name+' · '+c.count+' tasks'} role="button" tabIndex={0} onClick={focus} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();focus()}}} data-phase={(c.index-1)%4} style={{left,width,top,'--category-font':fontSize+'px'}}><div className="dependencyHeading"><strong>{String(c.index).padStart(2,'0')} · {heading}</strong>{width>230&&<small>{c.count} tasks</small>}</div><div className="dependencyRule"/></div>
   })}
  </div>
 }
@@ -193,7 +201,10 @@ useEffect(()=>{
 const stack=useNotes(name,ref)
 const fit=(all=false,offset=0)=>{dismiss();if(!scene.current||!api||!ref.current)return
 let {width:w,height:h,anchors}=scene.current,{clientWidth:W,clientHeight:Y}=ref.current,z=Math.min((W-42)/w,(name==='world'&&h>900)&&!all?1.25:(Y-32)/h,1.5)
-if(name==='links'&&all){z=Math.max(.025,Math.min((W-30)/w,(Y-70)/(h-125),1.2));moveCamera(api,{zoom:{value:z},scrollX:(W/z-w)/2,scrollY:Math.max(65/z-125,(Y/z-h)/2)});return}
+if(name==='links'&&all){
+ const limit=Math.min((W-30)/w,1.2)
+ z=Math.max(.025,Math.min(limit,(Y-categoryInset(limit)-8)/(h-125)))
+ moveCamera(api,{zoom:{value:z},scrollX:(W/z-w)/2,scrollY:Math.max(categoryInset(z)/z-125,(Y/z-h)/2)});return}
 stopCamera(api)
 if(anchors){z=Math.max(name==="world"?.91:.78,Math.min(1.15,(Y-28)/h))
  api.updateScene({appState:{zoom:{value:z},scrollX:24/z,scrollY:Math.max(15/z,(Y/z-h)/2)}});return}
@@ -313,9 +324,10 @@ function zoomState(z,x,y,s){
 function zoom(f){stopCamera(api);dismiss();let s=api.getAppState(),v=s.zoom.value,n=Math.min(5,Math.max(name==='links'?.025:.1,v*f));api.updateScene({appState:zoomState(n,s.scrollX+s.width/2*(1/n-1/v),s.scrollY+s.height/2*(1/n-1/v),s)})}
 return <div className="canvasWrap" ref={page}>
 <Symbols tasks={tasks} bank={bank}/>
-<div className="mapbar"><button className="editToggle" disabled={!api} onClick={toggleEdit}>{edit?<><Check size={17}/> Done</>:<><Pencil size={16}/> Edit</>}</button>{edit?<span>Drag to move · T text · P pen · ⌘Z / Ctrl Z undo　{saved}</span>:<><button className={name==='status'?'pinned':''} onClick={()=>F('status')}>Status · {plan.filter(t=>['blocked','testing','human_review','review'].includes(t.status)).length}</button>
+<div className="mapbar"><button className="editToggle" disabled={!api} onClick={toggleEdit}>{edit?<><Check size={17}/> Done</>:<><Pencil size={16}/> Edit</>}</button>{edit?<span>Drag to move · T text · P pen · Ctrl Z undo　{saved}</span>:<><button className={name==='status'?'pinned':''} onClick={()=>F('status')}>Status · {plan.filter(t=>['blocked','testing','human_review','review'].includes(t.status)).length}</button>
 <button className={name!=='links'&&name!=='status'?'pinned':''} onClick={()=>{if(name==='world'){page.current.scrollTop=0;fit()}else F('world')}}><Globe size={17}/>Build sequence</button>
 <button className={name==='links'?'pinned':''} onClick={()=>F('links')}><Network size={17}/>Dependencies</button>
+<KnowledgeTabs {...{focus,F}}/>
 
 {db[name]&&<button onClick={()=>open(name)}><BookOpen size={16}/>Task details</button>}<button aria-label="Zoom out" onClick={()=>zoom(.8)}><Minus size={17}/></button><button aria-label="Zoom in" onClick={()=>zoom(1.25)}><Plus size={17}/></button><button onClick={()=>fit(name==='links')}><Maximize size={16}/> {name==='links'?'Fit all':'Reset'}</button></>}</div>
 

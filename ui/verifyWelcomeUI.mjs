@@ -1,0 +1,102 @@
+import assert from 'node:assert/strict'
+import path from 'node:path'
+import {readFileSync} from 'node:fs'
+import {build} from 'esbuild'
+import {chromium} from 'playwright-core'
+
+// Compile in memory and intercept all requests, including data and notifications.
+const result=await build({conditions:['production'],entryPoints:['main.jsx'],bundle:true,write:false,minify:true,format:'esm',splitting:true,jsx:'automatic',loader:{'.svg':'dataurl','.png':'dataurl','.woff2':'file','.woff':'file','.ttf':'file'},outdir:'welcome-fixture'})
+const assets=new Map(result.outputFiles.map(file=>[path.basename(file.path),file.contents]))
+const origin='https://atlas-fixture.local'
+const browser=await chromium.launch({channel:'chrome',headless:true})
+const errors=[]
+async function fixture({saved,link='',width=1260}={}){
+ const page=await browser.newPage({viewport:{width,height:735},reducedMotion:'reduce'})
+ page.setDefaultTimeout(7000)
+ page.on('pageerror',e=>errors.push(e.message))
+ if(saved)await page.addInitScript(value=>localStorage.setItem('atlas.appearance.v1',JSON.stringify(value)),saved)
+ await page.route('**/*',async route=>{
+  const req=route.request(),url=new URL(req.url())
+  if(req.method()!=='GET'||url.origin!==origin){errors.push(req.method()+' '+url.origin);return route.abort()}
+  if(url.pathname==='/')return route.fulfill({contentType:'text/html',body:readFileSync('index.html')})
+  const asset=assets.get(path.basename(url.pathname))
+  if(asset)return route.fulfill({body:Buffer.from(asset),contentType:url.pathname.endsWith('.js')?'application/javascript':url.pathname.endsWith('.css')?'text/css':'application/octet-stream'})
+  if(url.pathname==='/projects')return route.fulfill({json:[{id:'madrone',name:'Madrone'},{id:'lab',name:'Lab'}]})
+  if(url.pathname==='/notifications')return route.fulfill({json:{alerts:[],cursors:{},older:{},more:false}})
+  if(url.pathname==='/version')return route.fulfill({body:'fixture'})
+  if(url.pathname==='/data'&&!['id','journal','activity'].some(key=>url.searchParams.has(key))){
+   const project=url.searchParams.get('project')
+   const tasks=[{id:'A',title:'Private lab task',area:'Technology',status:'open',owner:'',description:'Private notes',next:'Review',test:'Test',pass:'Pass',evidence:[],dependencies:[],revision:1}]
+   return route.fulfill({json:{project,tasks,milestones:[],events:[],notes:{},seq:1,completed_by:{}}})
+  }
+  return route.fulfill({json:[]})
+ })
+ await page.goto(origin+'/'+link)
+ await page.locator('.shell').waitFor()
+ await page.locator('#atlasStartup').waitFor({state:'detached'})
+ return page
+}
+const press=(page,name)=>(['Back','Whiteboard'].includes(name)?page.locator('.welcomeSheet'):page).getByRole('button',{name,exact:true}).click()
+const read=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('atlas.appearance.v1')))
+try{
+ const p=await fixture()
+ await p.getByRole('heading',{name:'Welcome to Atlas'}).waitFor()
+ await press(p,'Normal')
+ assert.ok(await p.locator('.shell.plain').count())
+ assert.equal(await read(p),null)
+ await press(p,'Continue')
+ assert.deepEqual(await read(p),{default:'plain'})
+ const text=await p.getByLabel('Starter prompt').inputValue()
+ assert.ok(text.includes('starting from scratch')&&text.includes('join an existing project'))
+ assert.doesNotMatch(text,/project="|project='|\bmadrone\b|\blab\b/i)
+ assert.ok(await p.getByRole('button',{name:'Open workspace'}).isDisabled())
+ assert.equal(await p.locator('nav').count(),0)
+ await p.keyboard.press('Escape')
+ assert.ok(await p.getByRole('button',{name:'Open workspace'}).isDisabled())
+ assert.doesNotMatch(text,/Private lab task|Private notes/)
+ await p.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async value=>window.testCopy=value}}))
+ await press(p,'Copy prompt')
+ await p.getByRole('button',{name:'Copied'}).waitFor()
+ assert.equal(await p.evaluate(()=>window.testCopy),text)
+ await press(p,'Back')
+ await press(p,'Whiteboard')
+ await press(p,'Continue')
+ await press(p,'Open workspace')
+ assert.deepEqual(await read(p),{default:'paper'})
+ await p.reload();await p.locator('.shell').waitFor()
+ assert.equal(await p.locator('.welcomeSheet').count(),0)
+ await p.close()
+ const skip=await fixture({width:375})
+ assert.ok(await skip.locator('.welcomeSpace').evaluate(el=>el.scrollWidth<=el.clientWidth))
+ assert.equal(await skip.getByText('Skip setup').count(),0)
+ await press(skip,'Continue')
+ assert.ok(await skip.getByRole('button',{name:'Open workspace'}).isDisabled())
+ await skip.reload()
+ await skip.locator('.welcomeSheet').waitFor()
+ await skip.close()
+ const existing=await fixture({saved:{default:'plain',Tasks:'plain'}})
+ assert.equal(await existing.locator('.welcomeSheet').count(),0)
+ await press(existing,'Appearance settings');await press(existing,'Getting started')
+ await press(existing,'Whiteboard');await press(existing,'Continue')
+ assert.deepEqual(await read(existing),{default:'paper',Tasks:'plain'})
+ await existing.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{}}}))
+ await press(existing,'Copy prompt')
+ await press(existing,'Open workspace')
+ await existing.locator('nav button[title=Tasks]').click()
+ await existing.locator('.shell.plain').waitFor()
+ await existing.close()
+ const linked=await fixture({link:'?project=lab'})
+ await press(linked,'Continue')
+ assert.doesNotMatch(await linked.getByLabel('Starter prompt').inputValue(),/project="lab"|\blab\b/)
+ await linked.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:undefined}))
+ await press(linked,'Copy prompt')
+ await linked.getByText(/Ctrl\+C/).waitFor()
+ assert.ok(await linked.locator('textarea').evaluate(el=>el.selectionEnd===el.value.length&&el.selectionStart===0))
+ assert.ok(await linked.getByRole('button',{name:'Open workspace'}).isDisabled())
+ await linked.keyboard.press('Control+c')
+ await linked.getByText('Copied',{exact:true}).waitFor()
+ await press(linked,'Open workspace')
+ await linked.close()
+ assert.deepEqual(errors,[])
+ console.log('First run, full screen, theme, copy gate, pasteboard fallback, no project assumptions, settings replay and reload passed')
+}finally{await browser.close()}

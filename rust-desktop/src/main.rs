@@ -57,30 +57,6 @@ impl Drop for WindowIcon {
         }
     }
 }
-/// Native caption, text and border colours. The Tactical theme asks for the dark set so no light
-/// frame shows around the window; every other appearance keeps the original light set.
-fn frame_colors(hwnd: HWND, dark: bool) {
-    let (caption, text, border) = if dark {
-        (0x0006_0403u32, 0x00d0_c9c3u32, 0x0029_221du32)
-    } else {
-        (0x00f9_fbfcu32, 0x0031_231cu32, 0x00d6_d7dcu32)
-    };
-    for (attribute, color) in [
-        (DWMWA_CAPTION_COLOR, caption),
-        (DWMWA_TEXT_COLOR, text),
-        (DWMWA_BORDER_COLOR, border),
-    ] {
-        unsafe {
-            let _ = DwmSetWindowAttribute(
-                hwnd,
-                attribute,
-                (&color as *const u32).cast(),
-                std::mem::size_of::<u32>() as u32,
-            );
-        }
-    }
-}
-
 fn window_icon(module: HINSTANCE, hwnd: HWND, small: bool) -> windows::core::Result<WindowIcon> {
     unsafe {
         let dpi = GetDpiForWindow(hwnd);
@@ -360,10 +336,6 @@ impl Atlas {
         self.resize();
         self.notify();
     }
-    fn set_theme(&self, dark: bool) {
-        frame_colors(self.hwnd, dark);
-    }
-
     fn caption_command(&self, command: u32) {
         if !self.custom_chrome.get() {
             return;
@@ -542,7 +514,18 @@ fn window(event: HANDLE) -> Result<(), Box<dyn std::error::Error>> {
         // Shortcut metadata is the fallback if the optional Shell property store fails.
         let _ = window_taskbar_icon(hwnd);
         // Match the Atlas header and keep the native drag, snap, resize and caption controls.
-        frame_colors(hwnd, false);
+        for (attribute, color) in [
+            (DWMWA_CAPTION_COLOR, 0x00f9fbfcu32),
+            (DWMWA_TEXT_COLOR, 0x0031231cu32),
+            (DWMWA_BORDER_COLOR, 0x00d6d7dcu32),
+        ] {
+            let _ = DwmSetWindowAttribute(
+                hwnd,
+                attribute,
+                (&color as *const u32).cast(),
+                std::mem::size_of::<u32>() as u32,
+            );
+        }
         let splash = startup::Splash::create(hwnd, module)?;
         let menu = GetSystemMenu(hwnd, false);
         AppendMenuW(menu, MF_SEPARATOR, 0, None)?;

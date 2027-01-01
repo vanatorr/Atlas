@@ -27,6 +27,10 @@ def windows():
 def mac_files():
     yield ROOT / "atlas.py"
     yield ROOT / "serve.py"
+    yield ROOT / "online.py"
+    web = ROOT / "sharing" / "web"
+    for asset in ("index.html", "board.css", "board.js", "mark.png", "inter.woff2", "inter-license.txt"):
+        yield web / asset
     yield ROOT / "icons.json"
     yield ROOT / "desktop" / "Atlas.ico"
     yield ROOT / "ui" / "index.html"

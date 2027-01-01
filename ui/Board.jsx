@@ -7,7 +7,7 @@ const tools=[
  ['select',MousePointer2,'v'],['hand',Hand,'h'],['freedraw',PenLine,'p'],['text',Type,'t'],
  ['rectangle',Square,'r'],['ellipse',Circle,'o'],['line',Minus,'l'],['arrow',MoveUpRight,'a'],['eraser',Eraser,'e']
 ]
-function attach(canvas){
+function attach(canvas,viewport){
  const host=canvas.parentElement
  const state={width:host.clientWidth,height:host.clientHeight,scrollX:0,scrollY:0,zoom:{value:1}}
  const changes=new Set(),scroll=new Set(),selected=new Set(),past=[],future=[]
@@ -63,7 +63,7 @@ function attach(canvas){
    canvas.focus({preventScroll:true})
    if(api.edit&&tool==='text'){e.preventDefault();write(hit?.type==='text'?hit:{...shape('text',x,y),fontSize:24,fontFamily:api.plain?2:5});return}
    const kind=!api.edit||tool==='hand'?'pan':tool
-   drag={id:e.pointerId,x,y,cx:e.clientX,cy:e.clientY,ox:state.scrollX,oy:state.scrollY,kind,base:items}
+   drag={id:e.pointerId,x,y,cx:e.clientX,cy:e.clientY,ox:state.scrollX,oy:state.scrollY,left:viewport?.current?.scrollLeft,top:viewport?.current?.scrollTop,kind,base:items}
    if(kind==='select'||kind==='eraser'){
      if(!e.shiftKey&&!selected.has(hit?.id))unselect()
      if(!hit){drag.kind='pan'}
@@ -79,6 +79,10 @@ function attach(canvas){
    if(!drag||drag.id!==e.pointerId)return
    const [a,b]=point(e),{kind,x,y,base,shape,points}=drag,dx=a-x,dy=b-y
    if(kind==='pan'){
+    if(viewport?.current){
+      viewport.current.scrollTo(drag.left+drag.cx-e.clientX,drag.top+drag.cy-e.clientY)
+      return
+    }
     state.scrollX=drag.ox+(e.clientX-drag.cx)/state.zoom.value
     state.scrollY=drag.oy+(e.clientY-drag.cy)/state.zoom.value
     scrollChanged();return
@@ -116,7 +120,6 @@ function attach(canvas){
  const api={
   ink:'#17263b',weight:2,tool:'select',edit:false,plain:false,action,finishText,
   getSceneElements:()=>items,getAppState:()=>state,onScrollChange:listen(scroll),onChange:listen(changes),
-  repaint,
   updateScene({elements,appState}){
    Object.assign(state,appState)
    if(elements){items=elements;unselect();notify()}
@@ -127,14 +130,13 @@ function attach(canvas){
   input:{onPointerDown:press,onPointerMove:move,onPointerUp:finish,onPointerCancel:finish,onLostPointerCapture:finish,
    onDoubleClick(e){if(!api.edit||api.tool!=='select')return;const hit=pick(items,...point(e),state.zoom.value);if(hit?.type==='text')write(hit)}}
  }
- canvas.addEventListener('wheel',wheel,{passive:false})
+ if(!viewport)canvas.addEventListener('wheel',wheel,{passive:false})
  document.fonts.load('24px "Architects Daughter"').then(repaint)
  return api
 }
-export function Board({ready,edit,plain}){
+export function Board({ready,edit,plain,viewport}){
  const ref=useRef(),[api,set]=useState(null),[tool,choose]=useState('select'),[ink,Ink]=useState('#17263b'),[weight,Weight]=useState(2)
- useLayoutEffect(()=>{const a=attach(ref.current);ready(a);set(a);return ()=>a.dispose()},[])
- useLayoutEffect(()=>{if(!api)return;const redraw=api.repaint;window.addEventListener('atlas-theme',redraw);return ()=>window.removeEventListener('atlas-theme',redraw)},[api])
+ useLayoutEffect(()=>{const a=attach(ref.current,viewport);ready(a);set(a);return ()=>a.dispose()},[])
  useLayoutEffect(()=>{
   if(!api)return
   Object.assign(api,{edit,tool,ink,weight,plain})
@@ -153,7 +155,7 @@ export function Board({ready,edit,plain}){
   window.addEventListener('keydown',key)
   return ()=>window.removeEventListener('keydown',key)
  },[api,edit,tool,ink,weight,plain])
- return <><canvas className="atlasCanvas" tabIndex={0} aria-label="Atlas drawing surface" ref={ref} {...api?.input} style={{cursor:edit?tool==='select'?'default':tool==='hand'?'grab':'crosshair':'default'}}/>
+ return <><canvas className="atlasCanvas" tabIndex={viewport&&!edit?-1:0} aria-label="Atlas drawing surface" ref={ref} {...api?.input} style={{cursor:edit?tool==='select'?'default':tool==='hand'?'grab':'crosshair':'default'}}/>
  {edit&&api&&<div role="toolbar" aria-label="Board tools" className="drawingKit">
  {tools.map(([name,Icon,key])=><button key={name} title={(name==='freedraw'?'Pen':name)+' ('+key.toUpperCase()+')'} aria-pressed={tool===name} onClick={()=>choose(name)}><Icon size={17}/></button>)}
  <input aria-label="Ink color" type="color" value={ink} onChange={e=>Ink(e.target.value)}/>

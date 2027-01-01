@@ -51,7 +51,9 @@ def check():
                     mcp.stdin.flush()
                     return json.loads(mcp.stdout.readline())["result"]
                 assert rpc("initialize",protocolVersion="2025-11-25")["serverInfo"]["name"]=="atlas-roadmap"
-                assert len(rpc("tools/list")["tools"])==20
+                tools = rpc("tools/list")["tools"]
+                assert len(tools) == 22
+                assert {'roadmap_knowledge', 'roadmap_knowledge_change'} <= {item["name"] for item in tools}
                 def call(name,**args):
                     result=rpc("tools/call",name="roadmap_"+name,arguments=args)
                     assert not result.get("isError"), result
@@ -82,7 +84,7 @@ def check():
         finally:
             proc.terminate()
             proc.wait(timeout=5)
-    print("PASS: HTTP, 20 MCP tools discovered, project isolation, claims, focus, revision conflicts, origin rejection, shared edits and restart.")
+    print("PASS: HTTP, 22 MCP tools discovered, project isolation, claims, focus, revision conflicts, origin rejection, shared edits and restart.")
 
 if __name__=="__main__":
     check()

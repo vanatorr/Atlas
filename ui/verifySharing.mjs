@@ -1,0 +1,122 @@
+import {createRequire} from 'node:module'
+const {chromium}=createRequire(import.meta.url)('playwright-core')
+const b=await chromium.launch({channel:'chrome',headless:true})
+try{
+ async function page(width=1350){
+  const p=await b.newPage({viewport:{width,height:815}})
+  p.on('pageerror',e=>console.log('Error',e.message.slice(0,85)))
+
+  p.setDefaultTimeout(4200)
+  return p
+ }
+ const assert=(v)=>{if(!v)throw Error('Private scope failed')}
+ const p=await page()
+ // Older clients can use their original loopback ticket only with prior permission.
+ await p.addInitScript(()=>{
+  const query=navigator.permissions.query.bind(navigator.permissions)
+  navigator.permissions.query=descriptor=>descriptor.name==='local-network-access'
+    ?Promise.resolve({state:'granted'}):query(descriptor)
+ })
+ await p.route('http://127.0.0.1:47832/transfer',r=>r.fulfill({status:200,headers:{'access-control-allow-origin':'http://localhost:19350','access-control-allow-methods':'POST','access-control-allow-headers':'X-Atlas-Transfer'},json:{format:'atlas-team-1',name:'Share desktop import',desktopId:'25b9d8e3-77dc-4a68-a726-94863b3702fe',tasks:[{id:'TEST',title:'Verify desktop',status:'open'}]}}))
+ const session=await p.context().newCDPSession(p)
+ await session.send('WebAuthn.enable')
+ await session.send('WebAuthn.addVirtualAuthenticator',{options:{protocol:'ctap2',transport:'internal',hasResidentKey:true,hasUserVerification:true,isUserVerified:true,automaticPresenceSimulation:true}})
+ const c=async(sel,t=p)=>t.locator(sel).click()
+ const ready=async(sel,t=p)=>t.locator(sel).waitFor({timeout:4500})
+ await p.goto('http://localhost:19350/p/25b9d8e3-77dc-4a68-a726-94863b3702fe#desktop='+'a'.repeat(43))
+ await ready('input[type="email"]')
+ console.log('Desktop paired')
+ await p.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async link=>window.copiedLink=link}}))
+
+ const api=(page,body)=>page.evaluate(async body=>{
+  const r=await fetch('/api',{method:'POST',headers:{'X-Atlas-Team':'1','Content-Type':'application/json'},body:JSON.stringify({project:location.pathname.split('/').at(-1),...body})})
+  return {status:r.status,data:await r.json()}
+ },body)
+ const check=(v,expected=200)=>{if(v.status!==expected)throw Error('Server returned '+v.status+' '+v.data.error);return v.data}
+ const anonymous=await page()
+ await anonymous.goto("http://127.0.0.1:19351/p/25b9d8e3-77dc-4a68-a726-94863b3702fe")
+ const wrong=await page()
+ await wrong.setExtraHTTPHeaders({'X-Atlas-Test-Identity':'other'})
+ await wrong.goto(p.url())
+ const mobile=await page(375)
+ await mobile.setExtraHTTPHeaders({'X-Atlas-Test-Identity':'visitor'})
+ const mobileSession=await mobile.context().newCDPSession(mobile)
+ await mobileSession.send('WebAuthn.enable')
+ await mobileSession.send('WebAuthn.addVirtualAuthenticator',{options:{protocol:'ctap2',transport:'internal',hasResidentKey:true,hasUserVerification:true,isUserVerified:true,automaticPresenceSimulation:true}})
+ const credentials={action:'invite',role:'viewer',security:'google',minutes:60,email:'visitor@example.test'}
+ const issue=async()=>check(await api(p,credentials)).url
+ const code=url=>new URL(url).pathname.split('/').pop()+'.'+new URLSearchParams(new URL(url).hash.slice(1)).get('access')
+ check(await api(p,{action:'policy',strict:false}),400)
+ check(await api(p,{action:'invite',role:'viewer',security:'quick',email:'visitor@example.test'}),403)
+ check(await api(p,{action:'invite',role:'viewer',security:'google',email:''}),400)
+ const earlier=await issue()
+ const latest=await issue()
+ check(await api(p,{action:'preview',code:code(earlier)}),403)
+ const pending=check(await api(p,{action:'members'})).invitations
+ assert(pending.length===1&&pending[0].email===credentials.email)
+ check(await api(p,{action:'cancelInvite',id:pending[0].id}))
+ check(await api(wrong,{action:'preview',code:code(latest)}),403)
+ console.log('Anonymous, missing email, canceled and superseded invites blocked')
+ await p.locator('input[type="email"]').fill("Visitor@Example.test")
+ await c('#save')
+ const address=await p.locator('textarea[readonly]').inputValue()
+ assert(address.startsWith('http://localhost:19350/p/25b9d8e3-77dc-4a68-a726-94863b3702fe#access='))
+ assert(address===await p.evaluate(()=>window.copiedLink))
+ check(await api(anonymous,{action:'redeem',code:code(address),name:'Pretender'}),410)
+ check(await api(anonymous,{action:'preview',code:code(address)}),403)
+ check(await api(wrong,{action:'preview',code:code(address)}),403)
+ check(await api(wrong,{action:'challenge',code:code(address)}),403)
+ check(await api(wrong,{action:'unlock',code:code(address)}),403)
+ check(await api(wrong,{action:'read'}),401)
+ console.log('A forwarded live invitation and different Google identity cannot join')
+ await mobile.goto(address)
+
+ await ready('#accept',mobile)
+ assert(!mobile.url().includes('#')&&mobile.url().endsWith('/p/25b9d8e3-77dc-4a68-a726-94863b3702fe'))
+ await c('#accept',mobile)
+ await ready('#dashboard',mobile)
+ await mobile.reload()
+ await ready('#dashboard',mobile)
+ await ready('#toast',p)
+ await c('#close');await c('#access')
+ await ready('text=visitor@example.test',p)
+ check(await api(mobile,{action:'preview',code:code(address)}),403)
+ check(await api(mobile,{action:'challenge',code:code(address)}),403)
+ check(await api(p,credentials),409)
+ console.log('Correct verified Google identity and virtual passkey joined; replay blocked')
+ const roster=check(await api(p,{action:'members'}))
+ const a=check(await api(p,{action:'me'})).projects
+ const other=check(await api(p,{action:'create',name:'Only owner should see'}))
+ assert(/^[0-9a-f-]{36}$/.test(other.id))
+ check(await api(mobile,{action:'read',project:other.id}),403)
+ check(await api(mobile,{action:'members',project:other.id}),403)
+ check(await api(mobile,{action:'history',project:other.id}),403)
+ const g=check(await api(mobile,{action:'me'}))
+ assert(g.projects.length===1&&g.projects[0].id!==other.id)
+ const bad=await page()
+ await bad.goto(address.replace('/p/25b9d8e3-77dc-4a68-a726-94863b3702fe','/p/'+other.id))
+ await c('#accept',bad)
+ await ready('#error',bad)
+ console.log('Cross project denial, random UUID and mismatched invite passed')
+ const guest=roster.members.find(m=>m.email==='visitor@example.test')
+ check(await api(mobile,{action:'invite',security:'google',email:'other@example.test',role:'editor'}),403)
+ check(await api(mobile,{action:'brief',brief:'test',version:3}),403)
+ check(await api(p,{action:'access',role:'admin',id:guest.id}))
+ check(await api(p,{action:'access',role:'editor',id:guest.id}))
+ const state=check(await api(mobile,{action:'read'}))
+ check(await api(mobile,{action:'brief',brief:'test',version:state.version}))
+ check(await api(mobile,{action:'brief',brief:'test',version:state.version}),409)
+ check(await api(p,{action:'access',role:'revoke',id:guest.id}))
+ check(await api(mobile,{action:'read'}),403)
+ assert(check(await api(mobile,{action:'me'})).projects.length===0)
+ check(await api(mobile,{action:'history'}),403)
+ check(await api(mobile,{action:'challenge',code:code(address)}),403)
+ check(await api(p,{action:'invite',role:'viewer',security:'quick'}),403)
+ check(await api(p,{action:'invite',role:'admin',security:'google',email:'other@example.test'}))
+ const result=check(await api(p,{action:'agent',role:'editor',name:'Testing automation'}))
+ console.log('Role promotion, revocation, conflict, mandatory allowlist, agent and admin issuance passed')
+
+}catch(e){
+ for(const ctx of b.contexts())for(const page of ctx.pages())console.log((await page.locator('body').innerText()).replace(/https?:[^ ]+/g,'').slice(-220))
+ console.log(e.message.slice(0,205));process.exitCode=1
+}finally{await b.close()}

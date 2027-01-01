@@ -4,7 +4,9 @@
 
 ## Windows download
 
-**Looking for `Atlas.exe`?** GitHub’s **Code → Download ZIP** and **Source code** archives omit the Windows executable. Check [Releases → Assets](https://github.com/vanatorr/Atlas/releases) for **`Atlas-Windows-x64.zip`**. If no Windows package is listed, [run Atlas in your browser](docs/guide.md#browser-and-server) or [compile the Windows app](#build-the-windows-app).
+**[Download Atlas for Windows x64](https://github.com/vanatorr/Atlas/releases/latest/download/Atlas-Windows-x64.zip)**
+
+The Windows package includes `desktop/Atlas.exe` and the dashboard. GitHub’s source ZIP requires a separate Rust build. [Release notes](https://github.com/vanatorr/Atlas/releases/latest)
 
 1. Install [Python 3.11+](https://www.python.org/downloads/windows/) with SQLite support. The Windows app also needs [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) and the [Visual C++ x64 runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe).
 2. Extract the entire Windows ZIP to a writable folder. Keep `desktop/Atlas.exe` with the included Python service and dashboard.

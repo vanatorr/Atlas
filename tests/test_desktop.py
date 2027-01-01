@@ -48,6 +48,10 @@ class Desktop(unittest.TestCase):
             contents = bundle / "Contents"
             resources = contents / "Resources"
             self.assertFalse((resources / "ui/dist/pointer-private.txt").exists())
+            self.assertTrue((resources / "online.py").is_file())
+            for name in ("index.html", "board.css", "board.js", "mark.png", "inter.woff2"):
+                self.assertTrue((resources / "sharing/web" / name).is_file(), name)
+            self.assertFalse((resources / "sharing/service.py").exists())
             info = plistlib.loads((contents / "Info.plist").read_bytes())
             command = [info["AtlasPython"], "-B", str(resources / "atlas.py"), "--desktop-service"]
             env = dict(os.environ, ATLAS_MAC_HOME=str(root / "scratch"))

@@ -1,5 +1,5 @@
 import {Picker} from './controls'
-import {FolderOpen,Folder} from 'lucide-react'
+import {FolderOpen,Folder,Users} from 'lucide-react'
 import React from "react"
 const linkedProject=new URLSearchParams(location.search).get('project')
 export const project = linkedProject||localStorage.getItem("atlas.project")||"demo"
@@ -30,10 +30,15 @@ export function ProjectSwitch(){
  const [choices,C]=React.useState([])
  React.useEffect(()=>{fetch('/projects').then(r=>r.json()).then(C).catch(()=>C([]))},[])
  return <Picker title="Switch project" trigger={choices.find(c=>c.id===project)?.name||project}
- kind="projectPicker" Icon={FolderOpen} selected={project} items={choices.map(c=>({key:c.id,text:c.name,icon:c.id===project?FolderOpen:Folder}))}
+ kind="projectPicker" Icon={FolderOpen} selected={project} items={[...choices.map(c=>({key:c.id,text:c.name,icon:c.id===project?FolderOpen:Folder})),
+  {key:':shared',text:'Shared with me',icon:Users}]}
  onSelect={async id=>{
    if(window.atlasInlineDraft&&!await window.atlasInlineDraft.finish())return
    if(window.atlasEditing)return
+   if(id===':shared'){
+    window.dispatchEvent(new Event('atlas:shared'))
+    return
+   }
    switchProject(id)
  }}/>
 }

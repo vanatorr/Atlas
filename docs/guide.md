@@ -1,12 +1,20 @@
 # Atlas setup guide
 
+## Online sharing
+
+Both the desktop app and the browser dashboard connect to the hosted Atlas service. Choose **Share**, sign in and enter the recipient's email. The first share uploads a private copy of the task board, including descriptions and blockers. Check those fields for private information before sharing. Work on the online board to see each other's edits. [What gets uploaded and how invitations work](../sharing/README.md).
+
+Open the invitation with the invited account. On desktop, use **Shared with me** in the project menu and choose the board in your browser. Keep the app running until the board opens.
+
+For a Windows release, include `online.py` next to `serve.py` and keep `sharing/web/` and `ui/dist/` intact. The Windows app runs from the extracted folder. Server credentials and the cloud deployment tools are unnecessary for desktop users.
+
 ## Desktop app
 
 Install [Python 3.11 or newer](https://www.python.org/downloads/) with SQLite support. Extract the whole download to a writable folder. Keep the files together. The dashboard is already built.
 
 ### Windows
 
-**Run the packaged app.** Look for `Atlas-Windows-x64.zip` under [Releases → Assets](https://github.com/vanatorr/Atlas/releases). Extract the entire folder and double-click **Start Atlas.cmd**. The launcher passes your Python interpreter to `desktop/Atlas.exe`. Keep the executable in place so it can find the local service and dashboard.
+**[Download Atlas-Windows-x64.zip](https://github.com/vanatorr/Atlas/releases/latest/download/Atlas-Windows-x64.zip)**. Extract the entire folder and double-click **Start Atlas.cmd**. Keep `desktop/Atlas.exe` with the included Python service and dashboard.
 
 Both Windows builds need Python 3.11+ with SQLite, [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) and the [Visual C++ x64 runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe). If Windows reports a missing `VCRUNTIME140` DLL, install or repair the x64 runtime.
 
@@ -54,7 +62,7 @@ Try this first with your agent.
 
 > Use roadmap_projects, then roadmap_start with project demo and limit 1. Read GUIDE-1 with roadmap_query. Explain what GUIDE-2 is waiting for. Leave all records unchanged.
 
-The client should discover 20 tools. Supply project explicitly unless the client's working directory is inside the corresponding registered project. The server attributes work to the session ID the client passes to its child processes: CODEX_THREAD_ID from Codex, otherwise CLAUDE_CODE_SESSION_ID from Claude Code. Clients with neither can supply a real thread_id for claimed attribution on ordinary writes. Only a distinct reviewer with inherited identity and evidence can close a task. Never manufacture an identity to bypass review. For Claude Code MCP writes, pass the current shell's CLAUDE_CODE_SESSION_ID as thread_id. Atlas compares the supplied value with the inherited MCP ID and rejects missing or different values. [Claude Code can launch MCP with a different ID on implicit resume](https://code.claude.com/docs/en/env-vars). If they differ, restart with an explicit `claude --resume <session-id>` and reconnect. The shell value is supplied by the client and cannot authenticate a human or detect a deliberately false report. Always use a separate reviewer.
+The client should discover 22 tools. Supply project explicitly unless the client's working directory is inside the corresponding registered project. The server attributes work to the session ID the client passes to its child processes: CODEX_THREAD_ID from Codex, otherwise CLAUDE_CODE_SESSION_ID from Claude Code. Clients with neither can supply a real thread_id for claimed attribution on ordinary writes. Only a distinct reviewer with inherited identity and evidence can close a task. Never manufacture an identity to bypass review. For Claude Code MCP writes, pass the current shell's CLAUDE_CODE_SESSION_ID as thread_id. Atlas compares the supplied value with the inherited MCP ID and rejects missing or different values. [Claude Code can launch MCP with a different ID on implicit resume](https://code.claude.com/docs/en/env-vars). If they differ, restart with an explicit `claude --resume <session-id>` and reconnect. The shell value is supplied by the client and cannot authenticate a human or detect a deliberately false report. Always use a separate reviewer.
 
 ## Use your own project
 

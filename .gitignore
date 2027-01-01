@@ -10,3 +10,14 @@ ui/dist/pointer-*.txt
 Atlas.app/
 .atlas-build-*/
 desktop/Atlas.exe
+
+# Local sign-in downloads, server credentials and signing keys
+client_secret*.json
+*service-account*.json
+*firebase-adminsdk*.json
+application_default_credentials.json
+credentials.json
+*.pem
+*.p12
+*.pfx
+*.key

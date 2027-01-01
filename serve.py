@@ -11,6 +11,45 @@ HOST = '127.0.0.1'
 lock = threading.Lock()
 
 
+ONLINE = "https://atlas-sharing-203613149812.northamerica-northeast1.run.app"
+from online import OnlineProjects
+_online = OnlineProjects(ONLINE)
+
+def stage_board(data):
+    import secrets
+    import uuid
+    if not isinstance(data,dict) or not isinstance(data.get('desktopId'),str):
+        raise ValueError('Open Share from the current Atlas window.')
+    try:
+        identity=uuid.UUID(data['desktopId'])
+    except ValueError:
+        raise ValueError('Invalid Atlas project ID.') from None
+    if (identity.version!=4 or str(identity)!=data['desktopId'] or set(data)!={'format','name','tasks','desktopId'} or
+            data.get('format')!='atlas-team-1' or not isinstance(data['name'], str)
+            or not isinstance(data['tasks'],list) or len(data['tasks'])>500):
+        raise ValueError('Check the project before sharing.')
+    return _online.prepare(data)
+
+
+def open_workspace(token=None,project_id=None):
+    import os
+    import subprocess
+    url=ONLINE+'/'
+    if project_id:
+        url+='p/'+project_id
+    if token:
+        url+=('#publish=' if project_id else '#receive=')+token
+    if sys.platform == 'win32':
+        os.startfile(url)
+    elif sys.platform == 'darwin':
+        subprocess.Popen(['/usr/bin/open', url])
+    else:
+        import webbrowser
+        if not webbrowser.open_new_tab(url):
+            raise RuntimeError("No default browser")
+
+
+
 def research_brief(task):
     """Never send a replaceable partial list without marking its original size."""
     from research import compact_study
@@ -29,6 +68,9 @@ def model(query, project=None):
             import projects
             projects.select_project(project)
         import store
+        if 'knowledge' in query:
+            import knowledge
+            return dict(project=project, **knowledge.read(key=query.get('key', [None])[0], browser=True))
         if 'record' in query:
             # One complete task, never combined with the snapshot ETag.
             return {'project': project, 'task': store.query(task_id=query['record'][0])['task']}
@@ -62,25 +104,99 @@ def model(query, project=None):
 
 class View(http.BaseHTTPRequestHandler):
     def log_message(self,*args): pass
+    def transfer(self):
+        # Only used when the browser has already granted local device access.
+        if self.headers.get('Host')!=f'{HOST}:{PORT}' or self.headers.get('Origin')!=ONLINE:
+            return self.send_error(403)
+        data=b''
+        if self.command=='POST':
+            tag=self.headers.get('X-Atlas-Transfer','')
+            try:
+                size=int(self.headers.get('Content-Length','0'))
+                if not 0<=size<=1024:
+                    return self.send_error(413)
+                if tag=='installed' and not size:
+                    data=b'{"installed":true}'
+                elif tag=='open':
+                    claim=json.loads(self.rfile.read(size))
+                    if not _online.pair(tag,claim):
+                        return self.send_error(403)
+                    data=b'{"connected":true}'
+                else:
+                    return self.send_error(400)
+            except (TypeError,ValueError):
+                return self.send_error(400)
+        self.send_response(200)
+        self.send_header('Access-Control-Allow-Origin',ONLINE)
+        self.send_header('Access-Control-Allow-Methods','POST')
+        self.send_header('Access-Control-Allow-Headers','X-Atlas-Transfer')
+        self.send_header('Access-Control-Allow-Private-Network','true')
+        self.send_header('Content-Type','application/json')
+        self.send_header('Content-Length',str(len(data)))
+        self.send_header('Cache-Control','no-store')
+        self.send_header('X-Content-Type-Options','nosniff')
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_OPTIONS(self):
+        if self.path=='/transfer':
+            return self.transfer()
+        self.send_error(403)
+
     def do_POST(self):
+        if self.path=='/transfer':
+            return self.transfer()
         host=f'{HOST}:{PORT}'
-        if (self.path!='/edit' or self.headers.get('Host')!=host or
+        if (self.path not in ('/edit','/knowledge','/open-online','/cloud-api') or self.headers.get('Host')!=host or
             self.headers.get('Origin')!='http://'+host or
             self.headers.get('Sec-Fetch-Site','same-origin')!='same-origin' or
-            self.headers.get('X-Atlas-Edit')!='1' or
+            self.headers.get('X-Atlas-Team' if self.path=='/cloud-api' else 'X-Atlas-Edit')!='1' or
             self.headers.get_content_type()!='application/json'):
             return self.send_error(403)
         try:
             size=int(self.headers.get('Content-Length','0'))
-            if not 0<size<=65536:
+            if not 0<size<=(790000 if self.path in ('/open-online','/cloud-api') else 65536):
                 return self.send_error(413)
             data=json.loads(self.rfile.read(size).decode('utf-8'))
+            if self.path == '/cloud-api':
+                status,result=_online.api(data)
+                return self.reply(json.dumps(result).encode(),'application/json',status=status)
+            if self.path == '/open-online':
+                if data == {'shared':True}:
+                    try:
+                        open_workspace(_online.prepare())
+                    except (OSError, RuntimeError):
+                        return self.reply(b'{"error":"Could not open your browser."}','application/json',status=503)
+                    return self.reply(b'{"ok":true}','application/json')
+                if isinstance(data,dict) and set(data)=={'resume'}:
+                    if not _online.paired(data['resume']):
+                        return self.reply(b'{"error":"Sign in again."}','application/json',status=401)
+                    try:
+                        open_workspace(None,data['resume'])
+                    except (OSError, RuntimeError):
+                        return self.reply(b'{"error":"Could not open your browser."}','application/json',status=503)
+                    return self.reply(b'{"ok":true}','application/json')
+                try:
+                    token=stage_board(data) if data!={} else None
+                    open_workspace(token,data.get("desktopId"))
+                except (OSError, RuntimeError):
+                    return self.reply(b'{"error":"Could not open the default browser."}',
+                                      'application/json',status=503)
+                return self.reply(json.dumps({'ok':True}).encode(), 'application/json')
             if not isinstance(data,dict) or not isinstance(data.get('project'),str):
                 raise ValueError('Project required')
             with lock:
                 import projects,editor
                 projects.select_project(data.pop('project'))
-                result=editor.save(data)
+                if self.path == '/knowledge':
+                    import knowledge
+                    if (not {'action','key','expected_revision','reason'} <= data.keys()
+                            or data.keys()-{'action','key','expected_revision','reason','fields'}
+                            or data['action'] not in ('flag','propose','select','supersede')):
+                        raise ValueError('Invalid owner knowledge request')
+                    result=knowledge.write(**data,owner=True)
+                else:
+                    result=editor.save(data)
             self.reply(json.dumps(result).encode(),'application/json')
         except ValueError as exc:
             self.reply(json.dumps({'error':str(exc)}).encode(),'application/json',status=409)
@@ -93,6 +209,22 @@ class View(http.BaseHTTPRequestHandler):
         u=urllib.parse.urlsplit(self.path)
         path=u.path
         try:
+            if path in ('/online-status','/auth-mode') or path.startswith('/assets/') or (path=='/' and 'online' in urllib.parse.parse_qs(u.query)):
+                if self.headers.get('Sec-Fetch-Site','same-origin') not in ('same-origin','none'):
+                    return self.send_error(403)
+                if path=='/online-status':
+                    return self.reply(json.dumps(_online.status()).encode(),'application/json')
+                if path=='/auth-mode':
+                    return self.reply(b'{"app":true}','application/json')
+                web=ROOT/'sharing'/'web'
+                if path=='/':
+                    return self.reply((web/'index.html').read_bytes(),'text/html; charset=utf-8')
+                files={'board.css':'text/css','board.js':'text/javascript','mark.png':'image/png',
+                       'inter.woff2':'font/woff2'}
+                name=path.removeprefix('/assets/')
+                if name not in files:
+                    return self.send_error(404)
+                return self.reply((web/name).read_bytes(),files[name])
             if path=='/notifications':
                 import notifications
                 try:

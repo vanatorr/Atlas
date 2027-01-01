@@ -6,6 +6,7 @@ import tempfile
 import re
 from pathlib import Path
 import research
+from agent_instructions import WHITEBOARD_RULE, DIAGRAM_FORMAT
 
 from paths import ATLAS_ROOT, HOME
 ROOT = ATLAS_ROOT
@@ -247,6 +248,8 @@ def start_brief(task_id=None, limit=4, full=False):
         store.check(task_id in db,"Unknown task")
         result.update(research.references(db.values(), task_id))
         result["task"]=detail(db[task_id]);result["recent"]=[{k:e[k] for k in ("at","action","desk","reason")} for e in snap["events"] if e["task_id"]==task_id][:3]
+    result["knowledge"] = "Use roadmap_knowledge(task_id=...) for current requirements before claim, contribution, update and revert. Stop for missing, conflicting or stale evidence. Use roadmap_knowledge_change for review or a sourced proposal."
+    result["whiteboard"] = WHITEBOARD_RULE
     result["decision_check"] = DECISION_CHECK
     if task_id and db[task_id]["status"] in store.REVIEWS:
         result["decision_check"] += " " + REVIEW_CHECK
@@ -343,7 +346,19 @@ TOOLS = {
 }
 
 
+FIELDS["custom_fields"]["description"] = DIAGRAM_FORMAT
 PROJECT_KEY = 'demo'
+TOOLS["knowledge"] = ("Read project questions by key (history), search, or task_id. Supply task_id alone before every linked claim, contribution, update or revert. Loads current sources for the calling thread. Stop on blocked entries. For non-Codex clients supply thread_id. " + WHITEBOARD_RULE,
+                      obj(dict(key=S, search=S, task_id=S, thread_id=S)))
+TOOLS["knowledge_change"] = (
+    "Propose a question or evidence-backed revision, flag a conflict, or independently review. "
+    "Use action propose, flag or review. Propose fields: topic, question, answer, evidence, path, sources and requires (ID to revision maps), related (question IDs). "
+    "No fields for flag or review. Before review load roadmap_knowledge(key=...) in an independent thread. Give the finding and evidence in reason. Only the owner can select or change scope. " + WHITEBOARD_RULE,
+    obj(dict(ACTOR, action=S, key=S, expected_revision=I,
+             fields=obj(dict(topic=S, question=S, answer=S, evidence=S, path=S, related=L,
+                             sources={"type":"object","additionalProperties":I},
+                             requires={"type":"object","additionalProperties":I}))),
+        (*NEED, "action","key","expected_revision")))
 TOOLS["projects"] = ("List registered projects. Every tool accepts project ID or uses its working folder.", obj({}))
 for _, schema in TOOLS.values():
     schema["properties"]["project"] = S
@@ -413,6 +428,12 @@ def call(name, args):
         return action(**args)
     if name == "research":
         return research.index(**args)
+    if name in ("knowledge", "knowledge_change"):
+        import knowledge
+        if name == "knowledge":
+            return knowledge.read(**args)
+        store.check(args["action"] in ("propose","flag","review"), "Owner action unavailable to agents")
+        return knowledge.write(**args)
     if name == "start":
         return start_brief(**args)
     if name == "milestones":

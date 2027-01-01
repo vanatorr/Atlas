@@ -1,0 +1,8 @@
+*
+!Dockerfile
+!requirements.txt
+!service.py
+!web/
+!web/*
+!authn.py
+!signin.py
